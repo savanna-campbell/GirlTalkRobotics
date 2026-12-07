@@ -10,7 +10,13 @@ import remarkMath from 'remark-math';
 // On GitHub Pages, the deploy workflow passes the site origin and base path
 // (e.g. "/my-repo") from `actions/configure-pages`. Locally these fall back to
 // a root deployment. Set them by hand if you deploy somewhere else.
-const site = process.env.SITE_URL ?? 'https://girltalkrobotics.blog';
+// The Pages origin comes back as http:// while "Enforce HTTPS" is off; the site is served
+// over https either way, and http:// URLs break the giscus theme (mixed content), so
+// upgrade it. Localhost is left alone.
+const site = (process.env.SITE_URL ?? 'https://girltalkrobotics.blog').replace(
+	/^http:\/\/(?!localhost|127\.0\.0\.1)/,
+	'https://',
+);
 const base = process.env.BASE_PATH || '/';
 
 // https://astro.build/config
