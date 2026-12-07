@@ -10,7 +10,7 @@ import remarkMath from 'remark-math';
 // On GitHub Pages, the deploy workflow passes the site origin and base path
 // (e.g. "/my-repo") from `actions/configure-pages`. Locally these fall back to
 // a root deployment. Set them by hand if you deploy somewhere else.
-const site = process.env.SITE_URL ?? 'https://example.com';
+const site = process.env.SITE_URL ?? 'https://girltalkrobotics.blog';
 const base = process.env.BASE_PATH || '/';
 
 // https://astro.build/config

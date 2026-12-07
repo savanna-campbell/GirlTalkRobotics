@@ -18,7 +18,7 @@ We’re going to build out the implementation in Isaac Sim.
 
 For transparency: since this is a math blog (not a coding blog), Claude will be doing most of the implementation. While we’ll check the code, we won’t be writing it.
 
-![Code Monkey Claude](/public/images/RL2/codemonkey.jpg)
+![Code Monkey Claude](/images/RL2/codemonkey.jpg)
 
 ^ Code Monkey Claude
 
@@ -26,7 +26,7 @@ Anyway, let’s get to it!
 
 So if you remember from last time, we’ve got a general system where our robot observes the world, acts, and then receives feedback. And if you made it to the end of the article, you know that that learning got pretty complicated. So, I updated our block diagram to be a little more accurate:
 
-![Actor-critic PPO block diagram](/public/images/RL2/blockdiagram.png)
+![Actor-critic PPO block diagram](/images/RL2/blockdiagram.png)
 
 Don’t let this scare you, we’re going to take it step by step.
 
@@ -84,7 +84,7 @@ $$
 
 We’re going to use an MLP (multilayer perceptron) as our neural network. The idea behind an MLP is that it’s a bunch of layers connected together. Each layer has a series of nodes. We get to define the input and the output nodes, but in the middle layers (called the hidden layers) we don’t know what the nodes represent.
 
-![Input, hidden, and output layers cake](/public/images/RL2/cake.png)
+![Input, hidden, and output layers cake](/images/RL2/cake.png)
 
 Now to get from one layer to the next we use this equation:
 
@@ -94,13 +94,13 @@ $$
 
 Where h is the vector of nodes at each layer, W is a matrix of weights, and b is a vector of biases. Our weights and biases are what we call “trainable parameters”. Once we’ve applied our weights and biases to our layer, we put the result into $\phi$ which is a nonlinear activation function. The purpose of an activation function is to add nonlinearity into our system, because we can’t represent all relationships linearly. We’re going to use ELU as our activation function. It looks like this:
 
-![ELU activation function](/public/images/RL2/activatinfunc.png)
+![ELU activation function](/images/RL2/activatinfunc.png)
 
 Your choice of activation function depends on your application. We chose ELU because it’s what was used in the reference paper, with no guarantees that it’s optimal. Basically, tanh or ReLu could work better, but we’re going to use ELU.
 
 Zooming out, the flat terrain architecture we’ll use looks like this:
 
-![Flat-Terrain Actor Network Architecture](/public/images/RL2/architecture.png)
+![Flat-Terrain Actor Network Architecture](/images/RL2/architecture.png)
 
 Similar to the weights and biases, we’re going let the standard deviations of our gaussian distribution also be trainable parameters. We’ll initialize them as a vector of 1’s.
 
@@ -258,13 +258,13 @@ There were a few interesting results during training. The weights of the rewards
 
 We trained on 920 PPO iterations which took 28.4 minutes. On the first run we ended up with some promising results.
 
-![Training results table](/public/images/RL2/resultstable.png)
+![Training results table](/images/RL2/resultstable.png)
 
 (Note: I was originally suspicious that the fall rate was 1.7% on an untrained robot, but it turned out most of the robots were placed in starting positions and just stood still.)
 
 When we looked at the robot’s walk, though, it had one major problem: it looks creepy.
 
-[Video: sliding quadruped](/public/images/RL2/creepywalk.mp4)
+<video src="/images/RL2/creepywalk.mp4" autoplay loop muted playsinline aria-label="Sliding quadruped" style="width: 80%; display: block; margin: 20px auto;"></video>
 
 It wasn’t lifting its legs. It turns out it had the easiest time moving by sliding and the reward for picking up and putting down its legs wasn’t high enough to dissuade it.
 
@@ -278,6 +278,6 @@ Basically the robot gets penalized when its feet are touching the ground and its
 
 Thankfully this worked!
 
-[Video: walking quadruped](/public/images/RL2/regwalk.mp4)
+<video src="/images/RL2/regwalk.mp4" autoplay loop muted playsinline aria-label="Walking quadruped" style="width: 80%; display: block; margin: 20px auto;"></video>
 
 Run, Forest, run!

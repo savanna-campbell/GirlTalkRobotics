@@ -12,7 +12,7 @@ Oct 18, 2026
 
 The guys love her and the girls want to be her. Who am I talking about? MuJoCo. (AKA: Multi-Joint dynamics with Contact)
 
-![](/public/images/psd_matrices/mujocowoman.png)
+![](/images/psd_matrices/mujocowoman.png)
 
 Being a blog partially about control theory, we need a way to test our control algorithms. Roboticists, being the smart individuals they are, won’t let us just throw random untested algorithms onto their multi-thousand dollar robots. The workaround to this is to use a ✨️simulator✨️. For all intents and purposes, we’re going to use MuJoCo. So in this article I’m going to
 
@@ -46,7 +46,7 @@ $$
 
 where each theta represents a joint’s angle relative to the previous joint. [Small note: q won’t always only be joint angles, q is better thought of as a collection of free variables.]
 
-![](/public/images/psd_matrices/linkages.png)
+![](/images/psd_matrices/linkages.png)
 
 In robotics, we deal with linkages like this a lot, where the end of each joint must be constrained by its length and the joint behind it. It’s a lot simpler numerically to automatically satisfy these constraints by using a generalized coordinate system.
 
@@ -76,7 +76,7 @@ Intuition: Our object can’t both be accelerating away from the other object an
 
 Unless we had something like this of course:
 
-![](/public/images/psd_matrices/dragonball.png)
+![](/images/psd_matrices/dragonball.png)
 
 Anyway, the optimization problem has two equivalent formulations. We’re going to assume that we have frictionless contact for the sake of simplicity. We’ll start with the acceleration based formulation:
 
@@ -172,7 +172,7 @@ To finish out a basic object in MuJoCo we lastly have to define what it looks li
 
 Okay now say we want more than just linkages — we want to apply power to our joints. Let’s add actuators.
 
-![](/public/images/psd_matrices/actuation.gif)
+![](/images/psd_matrices/actuation.gif)
 
 For the purposes of this article, we’re only going to look at motors, but keep in mind there are other types of actuators. When creating an actuator we specify which joint it’s attached to and its gear coefficient. We can also specify some other stuff like allowable control range. Then we can get the torque applied by the motor through this equation:
 
@@ -188,7 +188,7 @@ Instead of writing our own XML file, we’re actually just going to pull one off
 
 Let’s look at how a basic MuJoCo simulation is run:
 
-![](/public/images/psd_matrices/loadmodel.png)
+![](/images/psd_matrices/loadmodel.png)
 
 So we first load in that XML file and tell MuJoCo that that’s the world we exist in. We set that as our Model. Our Model contains our parameters such as what physically exists, what are their masses, and any other constant parameter set during our simulation.
 
@@ -216,9 +216,9 @@ with mujoco.viewer.launch_passive(model, data) as viewer:
 
 This one loads up and initializes our states, but shirks the control loop and instead just updates the model without any controls running. If you run this, you can see our quadruped displays on the screen and falls over!
 
-![](/public/images/psd_matrices/go2standing.png)
+![](/images/psd_matrices/go2standing.png)
 
-![](/public/images/psd_matrices/go2fallen.png)
+![](/images/psd_matrices/go2fallen.png)
 
 Epic! We got it on the screen! In the next article we’ll go over a few different control loops we can throw on this guy. Namely: MPC+WBIC, RL, and a hybrid of the two. See you then.
 

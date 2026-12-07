@@ -22,7 +22,7 @@ Thankfully, reinforcement learning can save the day.
 
 Similar to a control algorithm, at a high level, RL works like this:
 
-![RL loop diagram](/public/images/RL1/boxchart.png)
+![RL loop diagram](/images/RL1/boxchart.png)
 
 The first thing our robot needs to do is see the world around it. Then we use a neural network to decide some action to take. After completing this action, we get some feedback, learn from it, and repeat the process.
 
@@ -48,7 +48,7 @@ Now we should address the elephant in the room: what is this neural network even
 
 In the case of the quadruped we’re able to move 3 motors per leg. For four legs, that gives us 12 actuators. These are visible below:
 
-![Quadruped and leg actuators](/public/images/RL1/actuators.png)
+![Quadruped and leg actuators](/images/RL1/actuators.png)
 
 Since we want our neural network to teach the robot how to walk, we’re going to have it output target joint position, resulting in 12 joint positions total.
 
@@ -220,7 +220,7 @@ A Markov Decision Process is a tuple holding
 
 Okay that’s a lot. Let me break that down for you.
 
-![breakdancing](/public/images/RL1/breakdance.jpg)
+![breakdancing](/images/RL1/breakdance.jpg)
 
 A Markov Decision Process (MDP) lets you come up with trajectories.
 
@@ -280,7 +280,7 @@ The rule can’t always result in the same output though, because we want our ro
 
 Since we’re working in a continuous action space, we’re going to use something called a diagonal Gaussian policy, meaning we’re looking at a multivariate Gaussian distribution.
 
-![Bivariate Gaussian distribution](/public/images/RL1/multivariate.png)
+![Bivariate Gaussian distribution](/images/RL1/multivariate.png)
 
 Here’s an example of a multivariate (bivariate) Gaussian distribution scaled up for viewing.
 

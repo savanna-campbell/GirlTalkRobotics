@@ -38,7 +38,7 @@ If you can apply A to some vector w (eigenvector), the result will be the vector
 
 Now, enter spectral theorem.
 
-![Koolaid Man](/public/images/psd_matrices/coolaid.png)
+![Koolaid Man](/images/psd_matrices/coolaid.png)
 
 Let A be a real, symmetric, n-by-n matrix. For those of you who don't know, symmetric means $A=A^T$
 
@@ -82,7 +82,7 @@ Let's start with Optimization:
 ## Optimization
 
 Let's say you want to move one of these guys:
-![unitree go2](/public/images/psd_matrices/go2.png)
+![unitree go2](/images/psd_matrices/go2.png)
 
 So you throw a Model Predictive Controller (MPC) on it. Our super basic MPC works by first being given a reference trajectory. Then, it uses a model of the robot's dynamics to predict its future motion. Its goal is to optimize a sequence of controls to minimize its loss function which penalizes for both distance from reference trajectory and magnitude of controls.
 
@@ -118,7 +118,7 @@ If you think about the Hessian being positive definite, you know all the eigenva
 This means we have a strictly convex function:
 
 It'd look something like this.
-![convex function image](/public/images/psd_matrices/convex.png)
+![convex function image](/images/psd_matrices/convex.png)
 
 Since our function looks like this, our solver won't get stuck in suboptimal minima, so any minima it finds is the global one. Being strictly convex also guarantees we have at most one control sequence minimizes the loss function while adhering to the constraints.
 
@@ -154,7 +154,7 @@ $$
 So to solve for acceleration, we need M(q) to be invertible. Lucky us, according to Wolfram Alpha, one of the conditions for a matrix being invertible is that “0 fails to be an eigenvalue of A” and since M(q) is positive definite, it only has positive eigenvalues.
 
 Knowing that M is invertible is great, that means we have a unique solution. However, it's actually very computationally expensive to calculate the inverse of a matrix. Well, our luck strikes again because M being positive definite gives us access to the Cholesky Factorization.
-![meme](/public/images/psd_matrices/singing.png)
+![meme](/images/psd_matrices/singing.png)
 
 Cholesky Factorization allows us to factor our matrix into this form
 $$
@@ -171,12 +171,12 @@ Epic, now we know that these things show up all over the place, why they show up
 ## Graph Laplacians
 
 We loved that robot so much that we bought 10 more! Our neighbor is going on vacation and noticed that we own 10 quadrupeds, so she asked if our quadrupeds could do her a favor and watch her cat.
-![cat](/public/images/psd_matrices/cat.png)
+![cat](/images/psd_matrices/cat.png)
 
 We owe her one, and her cat is cute, so why not?
 
 The first step in watching her cat is to know whether your robots can agree on where the cat is in the first place. Here's where graph theory comes in.
-![graph](/public/images/psd_matrices/example-graph.png)
+![graph](/images/psd_matrices/example-graph.png)
 
 We can think of each robot as a node (see those numbered circles?) and who the robot can talk to as an edge (the lines). In this scenario we'll be using an undirected graph, which means if two robots are connected, they can send information to each other.
 
