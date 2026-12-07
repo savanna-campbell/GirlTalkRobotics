@@ -40,6 +40,11 @@ const themeUrl = new URL(withBase('/giscus-theme.css'), Astro.url.origin).href;
 		margin: 0;
 		color: var(--cherry);
 	}
+	/* giscus gives its iframe `color-scheme: light dark`; keep it light like the page so
+	   dark-mode phones don't paint it in dark colours. */
+	.comments :global(.giscus-frame) {
+		color-scheme: light;
+	}
 	.note {
 		margin: 0.4rem 0 1.25rem;
 		font-size: var(--text-small);

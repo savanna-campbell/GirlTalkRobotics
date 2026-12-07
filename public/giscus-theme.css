@@ -11,7 +11,20 @@
  * Use it with: data-theme="https://girltalkrobotics.blog/giscus-theme.css"
  */
 
+/*
+ * giscus marks its page as `color-scheme: light dark`, so on a device in dark mode the
+ * browser draws form fields and default text light-on-dark. This theme is light only:
+ * pin the scheme and give text fields explicit colours.
+ */
+:root,
 main {
+  color-scheme: light;
+}
+
+main {
+  color: var(--color-fg-default);
+  background-color: var(--color-canvas-default);
+
   /* Code in comments: warm tones that sit on cream. */
   --color-prettylights-syntax-comment: #8a7a76;
   --color-prettylights-syntax-constant: #910e17;
@@ -103,6 +116,17 @@ main {
   /*! Extensions from @primer/css/alerts/flash.scss */
   --color-social-reaction-bg-hover: var(--color-scale-gray-1);
   --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-1);
+}
+
+/* The comment box and other fields don't set a text colour, so set one here. */
+main :is(textarea, input, select) {
+  color: var(--color-fg-default);
+  background-color: var(--color-canvas-default);
+  caret-color: var(--color-fg-default);
+}
+main :is(textarea, input)::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
 }
 
 /* Square corners and no drop shadows, like the rest of the site. Avatars stay round. */

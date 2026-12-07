@@ -12,7 +12,7 @@ Lately I've been trying to build my dad the Butter Robot from Rick and Morty. Fo
 
 ![](/images/4bar/butter_robot.jpg)
 
-I ran into an issue here where I need motion both on the shoulder and elbow of the thing, but motors are pretty big, and a motor is definitely not fitting in the shoulder. 
+I ran into an issue here where I need motion both on the shoulder and elbow of the thing, but motors are pretty big, and a motor is definitely not fitting in the elbow. 
 
 In this case what I need is one motor that drives a chain of joints to make it look like the robots arms are moving independently.
 
@@ -22,3 +22,5 @@ Getting interesting shapes like this is where the four bar linkage shines. Here'
 
 I built my four bar mainly through guess and check which is not at all efficient. So, let's learn together how in the world you actually build out a four bar. 
 ![](/images/4bar/drawing.svg)
+
+A four bar linkage usually has a ground link, which doesn't move, a crank, which does move the whole bar, a coupler which couples the crank and follower together, and a follower link. 

@@ -8,6 +8,9 @@
 */
 
 :root {
+	/* The site is light only. Without this, phones in dark mode draw form fields and
+	   embedded frames (giscus comments) in dark colours. */
+	color-scheme: light;
 	/* ---------- Base palette ---------- */
 	--cream: #fff8ee; /* background */
 	--cherry: #c1121f; /* primary */
