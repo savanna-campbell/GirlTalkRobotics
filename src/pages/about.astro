@@ -1,4 +1,5 @@
 ---
+import Newsletter from '../components/Newsletter.astro';
 import { SITE_TITLE } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/site';
@@ -52,6 +53,8 @@ import { withBase } from '../utils/site';
 					href={withBase('/rss.xml')}>RSS feed</a
 				>.
 			</p>
+
+			<Newsletter title="Write me into your inbox" />
 		</div>
 
 	</div>

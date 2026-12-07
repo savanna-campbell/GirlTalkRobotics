@@ -401,6 +401,10 @@ a.chip:hover {
 	margin-inline: auto;
 	border: var(--rule-quiet);
 }
+/* SVG drawings and diagrams sit directly on the page, without a frame. */
+.prose img:is([src$='.svg' i], [src*='.svg?' i], [src*='.svg#' i]) {
+	border: none;
+}
 .prose iframe {
 	display: block;
 	width: 100%;

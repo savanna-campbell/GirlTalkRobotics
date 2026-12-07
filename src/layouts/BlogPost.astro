@@ -3,7 +3,9 @@ import 'katex/dist/katex.min.css';
 import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import Newsletter from '../components/Newsletter.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { categoryLabel, categoryUrl, postUrl, tagUrl } from '../utils/site';
 import BaseLayout from './BaseLayout.astro';
@@ -24,6 +26,7 @@ const {
 	category,
 	tags,
 	placeholder,
+	draft,
 	headings = [],
 	readingMinutes,
 	prev,
@@ -105,6 +108,10 @@ const showToc = headings.filter((h) => h.depth === 2).length >= 3;
 				<div class="prose">
 					<slot />
 				</div>
+
+				{/* No signup or comments on drafts or sample posts (comments would open a discussion thread). */}
+				{!draft && !placeholder && <Newsletter />}
+				{!draft && !placeholder && <Comments />}
 
 				{
 					(prev || next) && (

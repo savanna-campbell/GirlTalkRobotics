@@ -1,0 +1,346 @@
+---
+// Buttondown signup, styled as a postcard on drafting paper: an envelope sealed with
+// the site's heart, a postage stamp, and an address line for the email field.
+// The form posts straight to Buttondown, which emails a confirmation link.
+const BUTTONDOWN_USER = 'savannacampbell6';
+
+interface Props {
+	/** Heading on the card. */
+	title?: string;
+}
+const { title = 'Get the next one by post' } = Astro.props;
+const id = `nl-email-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<aside class="postcard grid-paper" aria-labelledby={`${id}-title`}>
+	<div class="layout">
+		<svg class="envelope" viewBox="0 0 160 110" aria-hidden="true">
+			<rect x="6" y="14" width="148" height="90" class="paper"></rect>
+			<path d="M6 104 L64 58 M154 104 L96 58" class="fold"></path>
+			<path d="M6 14 L80 70 L154 14" class="flap"></path>
+			<g transform="translate(66 52) scale(0.7)">
+				<path d="M20 34 L6.5 20.5 A7.6 7.6 0 0 1 20 10 A7.6 7.6 0 0 1 33.5 20.5 Z" class="seal"></path>
+				<circle cx="20" cy="20" r="4.2" class="seal-hole"></circle>
+			</g>
+		</svg>
+
+		<div class="body">
+			<div class="intro">
+				<p class="kicker">The mailing list</p>
+				<h2 id={`${id}-title`}>{title}</h2>
+				<p class="pitch">
+					New derivations, build logs, and the occasional glorious failure, delivered when they're
+					ready. No spam, unsubscribe any time.
+				</p>
+			</div>
+
+			<div class="signup">
+				<form
+					action={`https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USER}`}
+					method="post"
+					target="_blank"
+					class="form"
+				>
+					<div class="address">
+						<label for={id} class="mono-label">To:</label>
+						<input
+							type="email"
+							name="email"
+							id={id}
+							required
+							placeholder="you@example.com"
+							autocomplete="email"
+						/>
+					</div>
+					<button type="submit" class="btn">Subscribe ♥</button>
+				</form>
+				<p class="thanks" role="status" hidden>
+					Sealed and sent! Check your inbox for a confirmation link.
+				</p>
+				<p class="fine mono-label">
+					<a href={`https://buttondown.com/refer/${BUTTONDOWN_USER}`} target="_blank" rel="noopener">
+						Delivered by Buttondown
+					</a>
+				</p>
+			</div>
+		</div>
+
+		<div class="stamp" aria-hidden="true">
+			<svg viewBox="0 0 40 40">
+				<path
+					d="M20 34 L6.5 20.5 A7.6 7.6 0 0 1 20 10 A7.6 7.6 0 0 1 33.5 20.5 Z"
+					fill="var(--cherry)"
+					stroke="var(--ink)"
+					stroke-width="2"
+					stroke-linejoin="round"></path>
+				<circle cx="20" cy="20" r="4.2" fill="var(--cream)" stroke="var(--ink)" stroke-width="2"></circle>
+			</svg>
+			<span>First class</span>
+		</div>
+	</div>
+</aside>
+
+<script>
+	// Buttondown opens its confirmation page in a new tab; swap the form for a thank-you
+	// note here once the browser has sent it.
+	for (const form of document.querySelectorAll<HTMLFormElement>('.postcard .form')) {
+		form.addEventListener('submit', () => {
+			const card = form.closest('.postcard');
+			setTimeout(() => {
+				form.hidden = true;
+				const thanks = card?.querySelector<HTMLElement>('.thanks');
+				if (thanks) thanks.hidden = false;
+			}, 50);
+		});
+	}
+</script>
+
+<style>
+	/* Card: 32px padding inside the double rule; fills the article column and never exceeds it. */
+	.postcard {
+		--pad: 32px;
+		--gap: 32px;
+		--control-h: 44px;
+		--stamp: 64px;
+
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+		margin: 3rem 0 0;
+		padding: var(--pad);
+		border: var(--rule-double);
+		/* Layout responds to the card's own width, so it also works beside a table of contents. */
+		container-type: inline-size;
+	}
+	.postcard *,
+	.postcard *::before,
+	.postcard *::after {
+		box-sizing: border-box;
+	}
+
+	/* Envelope | text | stamp. The stamp has its own column, so it can't overlap the text. */
+	.layout {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr) var(--stamp);
+		grid-template-areas: 'envelope body stamp';
+		align-items: center;
+		column-gap: var(--gap);
+	}
+	.envelope {
+		grid-area: envelope;
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.body {
+		grid-area: body;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		min-width: 0;
+	}
+	.stamp {
+		grid-area: stamp;
+		align-self: start;
+		justify-self: end;
+	}
+
+	/* Label, headline and description. Margins are reset so .prose rules (on the About page) can't leak in. */
+	.postcard :is(p, h2, form) {
+		margin: 0;
+	}
+	.intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+	.postcard h2 {
+		padding: 0;
+		border: 0;
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+		line-height: var(--leading-tight);
+		color: var(--ink);
+	}
+	.pitch {
+		max-width: 46ch;
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--ink-soft);
+	}
+
+	/* Form, thank-you note and attribution, 10px apart. */
+	.signup {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.form {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+	.form[hidden] {
+		display: none;
+	}
+	/* The email field is written on an address line. */
+	.address {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex: 1 1 auto;
+		min-width: 0;
+		height: var(--control-h);
+		border-bottom: 1.5px solid var(--cherry);
+	}
+	.address:focus-within {
+		border-bottom-width: 2.5px;
+		background: color-mix(in srgb, var(--blush-soft) 60%, transparent);
+	}
+	.address label {
+		flex: none;
+		color: var(--cherry);
+	}
+	.address input {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100%;
+		padding: 0 0.1rem;
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		color: var(--ink);
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+	}
+	.address input::placeholder {
+		color: color-mix(in srgb, var(--ink-soft) 60%, transparent);
+	}
+	.address input:focus-visible {
+		outline: none;
+	}
+	.form .btn {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		height: var(--control-h);
+		padding-block: 0;
+		cursor: pointer;
+	}
+
+	.thanks {
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: 1.2rem;
+		color: var(--cherry);
+	}
+	.fine {
+		font-size: 0.62rem;
+	}
+	.fine a {
+		color: var(--ink-soft);
+		text-decoration: none;
+	}
+	.fine a:hover {
+		color: var(--cherry);
+		text-decoration: underline;
+	}
+
+	/* Envelope line drawing in the same cherry ink as the tech plates. */
+	.envelope .paper {
+		fill: var(--cream);
+		stroke: var(--cherry);
+		stroke-width: 2;
+	}
+	.envelope .fold {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 1.25;
+		stroke-dasharray: 4 3;
+	}
+	.envelope .flap {
+		fill: var(--blush-soft);
+		stroke: var(--cherry);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	.envelope .seal {
+		fill: var(--cherry);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+	}
+	.envelope .seal-hole {
+		fill: var(--cream);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+	}
+
+	/* Postage stamp with a perforated edge, tilted slightly. */
+	.stamp {
+		display: grid;
+		justify-items: center;
+		gap: 0.15rem;
+		width: var(--stamp);
+		padding: 5px;
+		background: var(--cream);
+		outline: 1px solid var(--cherry);
+		outline-offset: -9px;
+		transform: rotate(6deg);
+		/* Punch half-holes along the edges only: the solid content-box layer keeps the middle. */
+		--perf:
+			linear-gradient(#000 0 0) content-box,
+			radial-gradient(circle, transparent 2.5px, #000 2.6px) -4px -4px / 8px 8px;
+		-webkit-mask: var(--perf);
+		mask: var(--perf);
+	}
+	.stamp svg {
+		width: 1.9rem;
+		height: 1.9rem;
+		margin-top: 6px;
+	}
+	.stamp span {
+		margin-bottom: 5px;
+		font-family: var(--font-mono);
+		font-size: 0.48rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--cherry);
+		text-align: center;
+		line-height: 1.1;
+	}
+
+	/* Narrow cards: envelope and stamp share the top row, then text, then a full-width form. */
+	@container (max-width: 34rem) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr) var(--stamp);
+			grid-template-areas:
+				'envelope stamp'
+				'body body';
+			row-gap: 24px;
+		}
+		.envelope {
+			width: 7rem;
+		}
+		.form {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 12px;
+		}
+		.form .btn {
+			width: 100%;
+		}
+	}
+
+	/* Slightly less padding on very small phones so the text keeps room to breathe. */
+	@media (max-width: 400px) {
+		.postcard {
+			--pad: 24px;
+		}
+	}
+</style>

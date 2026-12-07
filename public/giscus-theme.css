@@ -1,0 +1,120 @@
+/*
+ * Girl Talk: Robotics theme for giscus comments.
+ * Based on giscus's built-in "light" theme (MIT License, Copyright (c) 2018 GitHub Inc.,
+ * https://github.com/primer/primitives/blob/main/LICENSE), recoloured to the site palette.
+ *
+ * giscus renders inside an iframe, so the site's CSS variables are not available here:
+ * every colour is a literal. Keep these in step with :root in src/styles/global.css.
+ *   cream  #fff8ee   cherry #c1121f   blush #f4a7b9   ink #241818
+ *   ink-soft #544947   hairline #eeb8b4   cream-deep #ede6dd   cherry-deep #910e17
+ *
+ * Use it with: data-theme="https://girltalkrobotics.blog/giscus-theme.css"
+ */
+
+main {
+  /* Code in comments: warm tones that sit on cream. */
+  --color-prettylights-syntax-comment: #8a7a76;
+  --color-prettylights-syntax-constant: #910e17;
+  --color-prettylights-syntax-entity: #7a3b8f;
+  --color-prettylights-syntax-storage-modifier-import: #241818;
+  --color-prettylights-syntax-entity-tag: #3d6b2e;
+  --color-prettylights-syntax-keyword: #c1121f;
+  --color-prettylights-syntax-string: #3d6b2e;
+  --color-prettylights-syntax-variable: #9a4a10;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #910e17;
+  --color-prettylights-syntax-invalid-illegal-text: #fff8ee;
+  --color-prettylights-syntax-invalid-illegal-bg: #910e17;
+  --color-prettylights-syntax-carriage-return-text: #fff8ee;
+  --color-prettylights-syntax-carriage-return-bg: #c1121f;
+  --color-prettylights-syntax-string-regexp: #3d6b2e;
+  --color-prettylights-syntax-markup-list: #5a3a10;
+  --color-prettylights-syntax-markup-heading: #910e17;
+  --color-prettylights-syntax-markup-italic: #241818;
+  --color-prettylights-syntax-markup-bold: #241818;
+  --color-prettylights-syntax-markup-deleted-text: #910e17;
+  --color-prettylights-syntax-markup-deleted-bg: #fbdcdb;
+  --color-prettylights-syntax-markup-inserted-text: #2f5a22;
+  --color-prettylights-syntax-markup-inserted-bg: #e4efd6;
+  --color-prettylights-syntax-markup-changed-text: #9a4a10;
+  --color-prettylights-syntax-markup-changed-bg: #f6dfc4;
+  --color-prettylights-syntax-markup-ignored-text: #fff8ee;
+  --color-prettylights-syntax-markup-ignored-bg: #910e17;
+  --color-prettylights-syntax-meta-diff-range: #7a3b8f;
+  --color-prettylights-syntax-brackethighlighter-angle: #544947;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #8a7a76;
+  --color-prettylights-syntax-constant-other-reference-link: #910e17;
+
+  /* Buttons: cream with a cherry hairline; the primary ("Comment") button is solid cherry. */
+  --color-btn-text: #241818;
+  --color-btn-bg: #fff8ee;
+  --color-btn-border: #eeb8b4;
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #fbeae2;
+  --color-btn-hover-border: #c1121f;
+  --color-btn-active-bg: #f8dcd5;
+  --color-btn-active-border: #c1121f;
+  --color-btn-selected-bg: #f8dcd5;
+  --color-btn-primary-text: #fff8ee;
+  --color-btn-primary-bg: #c1121f;
+  --color-btn-primary-border: #c1121f;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #910e17;
+  --color-btn-primary-hover-border: #910e17;
+  --color-btn-primary-selected-bg: #910e17;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: #fff8ee;
+  --color-btn-primary-disabled-bg: #dd7a7c;
+  --color-btn-primary-disabled-border: #dd7a7c;
+  --color-action-list-item-default-hover-bg: #fbeae2;
+  --color-segmented-control-bg: #ede6dd;
+  --color-segmented-control-button-bg: #fff8ee;
+  --color-segmented-control-button-selected-border: #c1121f;
+
+  /* Text, surfaces and borders. */
+  --color-fg-default: #241818;
+  --color-fg-muted: #544947;
+  --color-fg-subtle: #544947;
+  --color-canvas-default: #fff8ee;
+  --color-canvas-overlay: #fff8ee;
+  --color-canvas-inset: #fbeae2;
+  --color-canvas-subtle: #fbeae2;
+  --color-border-default: #eeb8b4;
+  --color-border-muted: #eeb8b4;
+  --color-neutral-muted: rgb(193 18 31 / 10%);
+
+  /* Links, focus rings and highlights use cherry instead of GitHub blue. */
+  --color-accent-fg: #c1121f;
+  --color-accent-emphasis: #c1121f;
+  --color-accent-muted: rgb(193 18 31 / 35%);
+  --color-accent-subtle: #fbdcdb;
+  --color-success-fg: #3d6b2e;
+  --color-attention-fg: #9a4a10;
+  --color-attention-muted: rgb(154 74 16 / 35%);
+  --color-attention-subtle: #f6dfc4;
+  --color-danger-fg: #c1121f;
+  --color-danger-muted: rgb(193 18 31 / 35%);
+  --color-danger-subtle: #fbdcdb;
+  --color-primer-shadow-inset: none;
+  --color-scale-gray-1: #fbeae2;
+  --color-scale-blue-1: #fbdcdb;
+
+  /*! Extensions from @primer/css/alerts/flash.scss */
+  --color-social-reaction-bg-hover: var(--color-scale-gray-1);
+  --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-1);
+}
+
+/* Square corners and no drop shadows, like the rest of the site. Avatars stay round. */
+main *:not(img):not(.rounded-full) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+main .pagination-loader-container {
+  background-image: url("https://github.com/images/modules/pulls/progressive-disclosure-line.svg");
+}
+
+main .gsc-loading-image {
+  background-image: url("https://github.githubassets.com/images/mona-loading-default.gif");
+}

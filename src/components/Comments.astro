@@ -1,0 +1,48 @@
+---
+// giscus comments, stored as GitHub Discussions in savanna-campbell/girltalkrobotics
+// (category "Announcements"). Each post maps to its own discussion by URL path.
+import { withBase } from '../utils/site';
+
+// The theme file lives in public/. giscus loads it from its own iframe, so it needs an
+// absolute URL: localhost in `astro dev`, the real site in production builds.
+const themeUrl = new URL(withBase('/giscus-theme.css'), Astro.url.origin).href;
+---
+
+<section class="comments" aria-labelledby="comments-heading">
+	<h2 id="comments-heading" class="mono-label">Comments</h2>
+	<p class="note">Comments use GitHub Discussions; sign in with GitHub to join in.</p>
+	<script
+		is:inline
+		src="https://giscus.app/client.js"
+		data-repo="savanna-campbell/girltalkrobotics"
+		data-repo-id="R_kgDOWJ8KZw"
+		data-category="Announcements"
+		data-category-id="DIC_kwDOWJ8KZ84DM4Sc"
+		data-mapping="pathname"
+		data-strict="0"
+		data-reactions-enabled="1"
+		data-emit-metadata="0"
+		data-input-position="top"
+		data-theme={themeUrl}
+		data-lang="en"
+		data-loading="lazy"
+		crossorigin="anonymous"
+		async></script>
+</section>
+
+<style>
+	.comments {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: var(--rule);
+	}
+	.comments h2 {
+		margin: 0;
+		color: var(--cherry);
+	}
+	.note {
+		margin: 0.4rem 0 1.25rem;
+		font-size: var(--text-small);
+		color: var(--ink-soft);
+	}
+</style>
