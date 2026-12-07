@@ -1,0 +1,60 @@
+---
+// Numbered figure for diagrams, photos, and plots. Figures are counted per
+// article, so captions read "Fig. 1", "Fig. 2", … automatically.
+//
+//   <Figure caption="Block diagram of the loop.">
+//     <img src={diagram.src} alt="…" />   or an inline <svg>…</svg>
+//   </Figure>
+interface Props {
+	caption?: string;
+	/** `wide` lets the figure break out of the text column on large screens. */
+	wide?: boolean;
+}
+
+const { caption, wide = false } = Astro.props;
+---
+
+<figure class:list={['figure', { wide }]}>
+	<div class="frame"><slot /></div>
+	{
+		(caption || Astro.slots.has('caption')) && (
+			<figcaption>
+				<span class="num mono-label" />
+				<slot name="caption">{caption}</slot>
+			</figcaption>
+		)
+	}
+</figure>
+
+<style>
+	.figure {
+		counter-increment: figure;
+		margin: 2.2em 0;
+	}
+	.wide {
+		margin-inline: max(-8rem, calc((100% - 100vw) / 2 + var(--gutter)));
+	}
+	.frame {
+		padding: 1rem;
+		background: var(--grid), var(--cream);
+		border: var(--rule);
+	}
+	.frame :global(img),
+	.frame :global(svg),
+	.frame :global(video) {
+		display: block;
+		margin-inline: auto;
+		border: none;
+	}
+	figcaption {
+		margin-top: 0.7em;
+		font-size: 0.88em;
+		line-height: 1.5;
+		color: var(--ink-soft);
+	}
+	.num::before {
+		content: 'Fig. ' counter(figure) ' —';
+		color: var(--cherry);
+		margin-right: 0.4em;
+	}
+</style>

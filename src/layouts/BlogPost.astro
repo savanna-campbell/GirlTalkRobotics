@@ -1,84 +1,306 @@
 ---
+import 'katex/dist/katex.min.css';
+import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { categoryLabel, categoryUrl, postUrl, tagUrl } from '../utils/site';
+import BaseLayout from './BaseLayout.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: MarkdownHeading[];
+	readingMinutes?: number;
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
+};
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	category,
+	tags,
+	placeholder,
+	headings = [],
+	readingMinutes,
+	prev,
+	next,
+} = Astro.props;
+
+// Longer articles get a table of contents.
+const showToc = headings.filter((h) => h.depth === 2).length >= 3;
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
-	</head>
-
-	<body>
-		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+<BaseLayout title={title} description={description} image={heroImage}>
+	<article>
+		<header class="article-head">
+			<div class="head-inner">
+				<div class="labels">
+					<a class="chip" href={categoryUrl(category)}>{categoryLabel(category)}</a>
+					{placeholder && <span class="placeholder-badge">Placeholder</span>}
 				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
+				<h1>{title}</h1>
+				<p class="dek">{description}</p>
+				<dl class="meta">
+					<div>
+						<dt>Published</dt>
+						<dd><FormattedDate date={pubDate} /></dd>
 					</div>
+					{
+						updatedDate && (
+							<div>
+								<dt>Revised</dt>
+								<dd>
+									<FormattedDate date={updatedDate} />
+								</dd>
+							</div>
+						)
+					}
+					{
+						readingMinutes && (
+							<div>
+								<dt>Reading</dt>
+								<dd>{readingMinutes} min</dd>
+							</div>
+						)
+					}
+				</dl>
+				{
+					tags.length > 0 && (
+						<ul class="tags" aria-label="Tags">
+							{tags.map((tag) => (
+								<li>
+									<a class="tag-link" href={tagUrl(tag)}>
+										#{tag}
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		</header>
+
+		{
+			heroImage && (
+				<div class="hero-image">
+					<Image width={1200} height={600} src={heroImage} alt="" />
+				</div>
+			)
+		}
+
+		<div class:list={['article-body', { 'has-toc': showToc }]}>
+			{showToc && <TableOfContents headings={headings} />}
+			<div class="main">
+				{
+					placeholder && (
+						<p class="placeholder-note mono-label">
+							Placeholder article: sample content demonstrating the layout. Replace or delete it.
+						</p>
+					)
+				}
+				<div class="prose">
 					<slot />
 				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+
+				{
+					(prev || next) && (
+						<nav class="pager" aria-label="More articles">
+							{prev ? (
+								<a class="prev" href={postUrl(prev)}>
+									<span class="mono-label">← Older</span>
+									<span class="pager-title">{prev.data.title}</span>
+								</a>
+							) : (
+								<span />
+							)}
+							{next && (
+								<a class="next" href={postUrl(next)}>
+									<span class="mono-label">Newer →</span>
+									<span class="pager-title">{next.data.title}</span>
+								</a>
+							)}
+						</nav>
+					)
+				}
+			</div>
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	/* The article page is deliberately quiet: plain cream, thin rules, and
+	   nothing decorative behind the text. */
+	.article-head {
+		padding: clamp(1.75rem, 4vw, 2.75rem) var(--gutter) 0;
+	}
+	/* Header, contents and body share the article font size so `ch`-based
+	   widths line up with the reading column. */
+	.article-head,
+	.article-body {
+		font-size: var(--text-body);
+	}
+	.head-inner {
+		max-width: var(--measure);
+		margin-inline: auto;
+		padding-bottom: 1.75rem;
+		border-bottom: var(--rule);
+	}
+	.labels {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	h1 {
+		margin: 1.1rem 0 0.9rem;
+		font-size: clamp(2.3rem, 1.6rem + 3vw, 3.8rem);
+		font-weight: 700;
+		line-height: 1.04;
+		text-wrap: balance;
+	}
+	.dek {
+		margin: 0;
+		font-size: 1.25rem;
+		font-style: italic;
+		line-height: 1.5;
+		color: var(--ink-soft);
+		text-wrap: pretty;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		margin: 1.75rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		line-height: 1.5;
+	}
+	.meta dt {
+		font-size: var(--text-label);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--cherry);
+	}
+	.meta dd {
+		margin: 0.1rem 0 0;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		margin: 1.25rem 0 0;
+		padding: 0;
+	}
+	.hero-image {
+		max-width: 1100px;
+		margin: 2.5rem auto 0;
+		padding-inline: var(--gutter);
+	}
+	.hero-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: var(--rule-quiet);
+	}
+
+	/* Body: one centred reading column; on wide screens the contents sit
+	   in the left margin and stay in view while scrolling. */
+	.article-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+		column-gap: 3rem;
+		padding: clamp(2rem, 5vw, 3rem) var(--gutter) 0;
+	}
+	.main {
+		grid-column: 2;
+	}
+	.main .prose {
+		margin-inline: 0;
+	}
+	.article-body :global(.toc) {
+		grid-column: 1;
+		grid-row: 1;
+		justify-self: end;
+		align-self: start;
+		position: sticky;
+		top: 1.5rem;
+		width: 15rem;
+		max-height: calc(100vh - 3rem);
+		overflow-y: auto;
+	}
+	.placeholder-note {
+		margin: 0 0 2rem;
+		padding: 0.6rem 0.8rem;
+		border: 1px dashed var(--ink-soft);
+		color: var(--ink-soft);
+	}
+	@media (max-width: 1180px) {
+		.article-body {
+			grid-template-columns: minmax(0, var(--measure));
+			justify-content: center;
+		}
+		.main {
+			grid-column: 1;
+		}
+		.article-body :global(.toc) {
+			position: static;
+			grid-column: 1;
+			justify-self: stretch;
+			width: auto;
+			max-height: none;
+			margin-bottom: 2.5rem;
+			padding: 1rem 1.25rem;
+			border: var(--rule-quiet);
+		}
+		.has-toc .main {
+			grid-row: 2;
+		}
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 4rem;
+		padding-top: 1.5rem;
+		border-top: var(--rule-double);
+	}
+	.pager a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding: 1rem 1.1rem;
+		border: var(--rule);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.pager a:hover {
+		background: var(--blush-soft);
+	}
+	.pager .mono-label {
+		color: var(--cherry);
+	}
+	.pager-title {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-style: italic;
+		font-size: 1.15rem;
+		line-height: 1.2;
+	}
+	.next {
+		grid-column: 2;
+		text-align: right;
+	}
+	@media (max-width: 560px) {
+		.pager {
+			grid-template-columns: 1fr;
+		}
+		.next {
+			grid-column: 1;
+		}
+	}
+</style>

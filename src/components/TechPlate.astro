@@ -1,0 +1,270 @@
+---
+// Thumbnail for posts and projects without a photo: a drafting-sheet plate
+// with a technical line drawing and a title block. Each category gets its own
+// motif; `motif` can also be passed explicitly.
+interface Props {
+	motif?: Motif;
+	/** Picks a motif when none is given (e.g. a category slug or project id). */
+	seed?: string;
+	label: string;
+	fig?: number;
+	/** Crops to a 2:1 drawing without the title block, for dense card grids. */
+	compact?: boolean;
+}
+
+type Motif = 'curve' | 'arm' | 'step' | 'mesh' | 'circuit' | 'notebook' | 'gear';
+const byCategory: Record<string, Motif> = {
+	mathematics: 'curve',
+	robotics: 'arm',
+	'control-theory': 'step',
+	'numerical-methods': 'mesh',
+	electronics: 'circuit',
+	projects: 'gear',
+	notes: 'notebook',
+};
+const all: Motif[] = ['gear', 'arm', 'circuit'];
+
+const { seed = '', label, fig = 1, compact = false } = Astro.props;
+const motif: Motif =
+	Astro.props.motif ??
+	byCategory[seed] ??
+	all[[...seed].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % all.length];
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const sine = range(61)
+	.map((i) => {
+		const x = 60 + i * 4.67;
+		const y = 120 - 60 * Math.exp(-i / 40) * Math.sin(i / 4);
+		return `${x.toFixed(1)} ${y.toFixed(1)}`;
+	})
+	.join('L');
+const step = range(61)
+	.map((i) => {
+		const t = i / 6;
+		const y = 1 - Math.exp(-0.45 * t) * (Math.cos(1.6 * t) + 0.28 * Math.sin(1.6 * t));
+		return `${(80 + i * 4.5).toFixed(1)} ${(190 - y * 110).toFixed(1)}`;
+	})
+	.join('L');
+---
+
+<svg
+	class="plate"
+	viewBox={compact ? '0 20 400 200' : '0 0 400 260'}
+	role="img"
+	aria-label={`Illustration: ${label}`}
+>
+	<rect class="paper" width="400" height="260"></rect>
+	<g class="minor">
+		{range(21).map((i) => <line x1={i * 20} y1="0" x2={i * 20} y2="226" />)}
+		{range(12).map((i) => <line x1="0" y1={i * 20} x2="400" y2={i * 20} />)}
+	</g>
+	<g class="major">
+		{range(9).map((i) => <line x1={i * 50} y1="0" x2={i * 50} y2="226" />)}
+		{range(5).map((i) => <line x1="0" y1={i * 50} x2="400" y2={i * 50} />)}
+	</g>
+
+	<g class="ink">
+		{
+			motif === 'curve' && (
+				<>
+					<path class="thin" d="M50 120H350M60 40V200" />
+					<path class="thin" d="M350 120l-8 -4v8zM60 40l-4 8h8z" />
+					<path class="hl" d={`M${sine}`} />
+					<text x="300" y="168" class="serif">
+						f(x)
+					</text>
+				</>
+			)
+		}
+		{
+			motif === 'arm' && (
+				<>
+					<path d="M100 205h110" />
+					<rect x="130" y="185" width="50" height="20" class="blush" />
+					<path class="link" d="M155 185 L215 100 L300 125" />
+					<circle cx="155" cy="185" r="10" class="cream" />
+					<circle cx="215" cy="100" r="10" class="cream" />
+					<circle cx="300" cy="125" r="6" class="cherry" />
+					<path class="hl thin" d="M195 185 A40 40 0 0 0 178 152" />
+					<path class="thin dash" d="M155 185h70M215 100l42 -60" />
+					<text x="200" y="178" class="serif small">θ₁</text>
+				</>
+			)
+		}
+		{
+			motif === 'step' && (
+				<>
+					<path class="thin" d="M80 190H350M80 50V190" />
+					<path class="thin dash" d="M80 80H350" />
+					<path class="hl" d={`M${step}`} />
+					<rect x="250" y="150" width="70" height="30" class="cream" />
+					<text x="285" y="170" class="mono" text-anchor="middle">
+						G(s)
+					</text>
+					<text x="320" y="72" class="mono small">
+						r(t)
+					</text>
+				</>
+			)
+		}
+		{
+			motif === 'mesh' && (
+				<>
+					{range(6).map((i) => (
+						<path class="thin" d={`M${90 + i * 44} 40V200M90 ${40 + i * 32}H310`} />
+					))}
+					{range(6).map((i) =>
+						range(6).map((j) => <circle cx={90 + i * 44} cy={40 + j * 32} r="3.5" class="cream" />),
+					)}
+					<path class="hl" d="M90 190 Q 170 40 310 70" />
+					{[0, 1, 2, 3].map((k) => (
+						<circle cx={110 + k * 60} cy={[150, 95, 72, 68][k]} r="5" class="cherry" />
+					))}
+				</>
+			)
+		}
+		{
+			motif === 'circuit' && (
+				<>
+					<rect x="160" y="80" width="80" height="80" class="cream" />
+					{[95, 115, 135, 150].map((y) => (
+						<path class="thin" d={`M160 ${y}h-40v${y < 120 ? -40 : 40}h-30`} />
+					))}
+					{[95, 115, 135, 150].map((y) => (
+						<path class="thin" d={`M240 ${y}h40v${y < 120 ? -40 : 40}h30`} />
+					))}
+					<path d="M70 190h40l8 -12l12 24l12 -24l12 24l8 -12h40" class="hl thin" />
+					<circle cx="90" cy="55" r="5" class="cherry" />
+					<circle cx="310" cy="195" r="5" class="cherry" />
+					<text x="200" y="125" class="mono" text-anchor="middle">
+						U1
+					</text>
+				</>
+			)
+		}
+		{
+			motif === 'notebook' && (
+				<>
+					<rect x="110" y="40" width="180" height="170" class="cream" />
+					{range(7).map((i) => (
+						<path class="thin" d={`M130 ${70 + i * 20}H270`} />
+					))}
+					<path class="hl thin" d="M140 40V210" />
+					{range(6).map((i) => (
+						<circle cx="110" cy={55 + i * 30} r="5" class="blush" />
+					))}
+					<path class="hl" d="M160 108q20 -25 40 0t40 0" />
+				</>
+			)
+		}
+		{
+			motif === 'gear' && (
+				<>
+					{range(12).map((i) => {
+						const a = (i * Math.PI) / 6;
+						return (
+							<path
+								class="tooth"
+								d={`M${200 + 58 * Math.cos(a)} ${118 + 58 * Math.sin(a)}L${200 + 76 * Math.cos(a)} ${118 + 76 * Math.sin(a)}`}
+							/>
+						);
+					})}
+					<circle cx="200" cy="118" r="60" class="cream" />
+					<circle cx="200" cy="118" r="18" class="cherry" />
+					<path class="hl thin dash" d="M110 118h180M200 28v180" />
+				</>
+			)
+		}
+	</g>
+
+	<g class="title-block" display={compact ? 'none' : undefined}>
+		<rect x="0.5" y="226.5" width="399" height="33" class="cream"></rect>
+		<line x1="78" y1="226" x2="78" y2="260"></line>
+		<text x="12" y="247" class="mono">FIG.{String(fig).padStart(2, '0')}</text>
+		<text x="90" y="247" class="mono">{label.toUpperCase().slice(0, 38)}</text>
+	</g>
+</svg>
+
+<style>
+	.plate {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	/* Cherry line art on cream drafting paper. */
+	.paper {
+		fill: var(--cream);
+	}
+	.minor line {
+		stroke: color-mix(in srgb, var(--cherry) 8%, transparent);
+	}
+	.major line {
+		stroke: color-mix(in srgb, var(--cherry) 16%, transparent);
+	}
+	.ink :is(path, circle, rect, line) {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.ink .thin {
+		stroke-width: 1.25;
+	}
+	.ink .dash {
+		stroke-dasharray: 5 4;
+	}
+	.ink .hl {
+		stroke: var(--cherry);
+		stroke-width: 3;
+	}
+	.ink .hl.thin {
+		stroke-width: 1.5;
+	}
+	.ink .link {
+		stroke: var(--cherry);
+		stroke-width: 12;
+	}
+	.ink .tooth {
+		stroke-width: 12;
+		stroke-linecap: butt;
+	}
+	.ink .cream,
+	.title-block .cream {
+		fill: var(--cream);
+	}
+	.ink .blush {
+		fill: var(--blush-soft);
+	}
+	.ink .cherry {
+		fill: var(--cherry);
+	}
+	.ink .ink-solid {
+		fill: var(--cherry);
+	}
+	.ink .noline {
+		stroke: none;
+	}
+	text {
+		fill: var(--cherry);
+		stroke: none;
+	}
+	.serif {
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: 20px;
+	}
+	.mono {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+	}
+	.small {
+		font-size: 14px;
+	}
+	.title-block rect,
+	.title-block line {
+		stroke: var(--cherry);
+		stroke-width: 1;
+	}
+</style>

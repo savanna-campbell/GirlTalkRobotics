@@ -1,0 +1,39 @@
+---
+import PostList from '../../../components/PostList.astro';
+import { CATEGORIES } from '../../../consts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, withBase } from '../../../utils/site';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return CATEGORIES.map((category) => ({
+		params: { category: category.slug },
+		props: { category, posts: posts.filter((p) => p.data.category === category.slug) },
+	})).filter(({ props }) => props.posts.length > 0);
+}
+
+const { category, posts } = Astro.props;
+---
+
+<BaseLayout title={category.label} description={category.blurb}>
+	<header class="page-head grid-paper">
+		<div class="wrap">
+			<a class="kicker" href={withBase('/blog/')}>Category · {posts.length} articles</a>
+			<h1>{category.label}</h1>
+			<p>{category.blurb}</p>
+		</div>
+	</header>
+	<div class="wrap list">
+		<PostList posts={posts} showCategory={false} />
+	</div>
+</BaseLayout>
+
+<style>
+	.list {
+		padding-top: 2rem;
+		max-width: 960px;
+	}
+	.kicker {
+		text-decoration: none;
+	}
+</style>

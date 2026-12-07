@@ -1,0 +1,181 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import { type CollectionEntry, getEntries, render } from 'astro:content';
+import TechPlate from '../../components/TechPlate.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import PostList from '../../components/PostList.astro';
+import StatusStamp from '../../components/StatusStamp.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, withBase } from '../../utils/site';
+
+export async function getStaticPaths() {
+	const projects = await getProjects();
+	return projects.map((project, i) => ({
+		params: { slug: project.id },
+		props: { project, index: i + 1 },
+	}));
+}
+type Props = { project: CollectionEntry<'projects'>; index: number };
+
+const { project, index } = Astro.props;
+const { title, summary, cover, coverAlt, status, startDate, stack, repo } = project.data;
+const { Content } = await render(project);
+// Skip posts that no longer exist (deleted or renamed) instead of crashing.
+const posts = (await getEntries(project.data.posts)).filter(
+	(post) => post && (import.meta.env.DEV || !post.data.draft),
+);
+---
+
+<BaseLayout title={title} description={summary} image={cover}>
+	<header class="page-head grid-paper">
+		<div class="wrap head">
+			<div>
+				<a class="kicker" href={withBase('/projects/')}>Project file № {String(index).padStart(2, '0')}</a>
+				<h1>{title}</h1>
+				<p>{summary}</p>
+				{project.data.placeholder && <p class="placeholder-note mono-label">Placeholder project: sample content to replace</p>}
+			</div>
+			<StatusStamp status={status} />
+		</div>
+	</header>
+
+	<div class="wrap layout">
+		<aside class="spec">
+			<div class="plate">
+				{
+					cover ? (
+						<Image src={cover} alt={coverAlt} width={800} height={520} />
+					) : (
+						<TechPlate seed={project.id} label={title} fig={index} />
+					)
+				}
+			</div>
+			<dl>
+				<div>
+					<dt>Started</dt>
+					<dd><FormattedDate date={startDate} /></dd>
+				</div>
+				<div>
+					<dt>Status</dt>
+					<dd>{status}</dd>
+				</div>
+				{
+					stack.length > 0 && (
+						<div>
+							<dt>Stack</dt>
+							<dd>{stack.join(' · ')}</dd>
+						</div>
+					)
+				}
+				{
+					repo && (
+						<div>
+							<dt>Source</dt>
+							<dd>
+								<a href={repo}>{repo.replace(/^https?:\/\//, '')}</a>
+							</dd>
+						</div>
+					)
+				}
+			</dl>
+		</aside>
+
+		<div class="main">
+			<div class="prose">
+				<Content />
+			</div>
+			{
+				posts.length > 0 && (
+					<section class="related">
+						<h2 class="mono-label">Build log</h2>
+						<PostList posts={posts} />
+					</section>
+				)
+			}
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 1.5rem;
+	}
+	.placeholder-note {
+		margin-top: 1rem;
+		color: var(--ink-soft);
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		padding-top: 2rem;
+	}
+	.spec {
+		align-self: start;
+		position: sticky;
+		top: 1.5rem;
+	}
+	.plate {
+		border: var(--rule);
+	}
+	.plate img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	dl {
+		margin: 1.75rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		border-top: var(--rule);
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 6rem 1fr;
+		gap: 0.5rem;
+		padding: 0.55rem 0;
+		border-bottom: var(--rule-quiet);
+	}
+	dt {
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--cherry);
+	}
+	dd {
+		margin: 0;
+		text-transform: capitalize;
+		overflow-wrap: anywhere;
+	}
+	dd a {
+		text-transform: none;
+	}
+	.main .prose {
+		margin-inline: 0;
+	}
+	.related {
+		margin-top: 3.5rem;
+		max-width: var(--measure);
+	}
+	.related h2 {
+		color: var(--cherry);
+		margin-bottom: 0.75rem;
+	}
+	@media (max-width: 860px) {
+		.layout {
+			grid-template-columns: 1fr;
+		}
+		.spec {
+			position: static;
+			max-width: 28rem;
+		}
+	}
+	@media (max-width: 560px) {
+		.head {
+			flex-direction: column-reverse;
+		}
+	}
+</style>

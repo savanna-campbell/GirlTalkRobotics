@@ -1,0 +1,197 @@
+---
+// Interactive step response of a standard second-order system
+//
+//   G(s) = ωn² / (s² + 2ζωn s + ωn²)
+//
+// with sliders for the damping ratio ζ and natural frequency ωn. Plain
+// TypeScript in a custom element: no framework, and several can share a page.
+//
+//   <StepResponse zeta={0.4} omega={2} />
+interface Props {
+	zeta?: number;
+	omega?: number;
+	caption?: string;
+}
+
+const { zeta = 0.4, omega = 2, caption } = Astro.props;
+---
+
+<step-response class="viz" data-zeta={zeta} data-omega={omega}>
+	<div class="viz-head mono-label">
+		<span>Interactive · Step response</span>
+		<span class="readout" aria-live="polite"></span>
+	</div>
+	<svg viewBox="0 0 600 300" role="img" aria-label="Step response plot">
+		<g class="axes"></g>
+		<path class="reference" d=""></path>
+		<path class="trace" d=""></path>
+	</svg>
+	<div class="controls">
+		<label>
+			<span class="mono-label">Damping ζ <output data-for="zeta"></output></span>
+			<input type="range" name="zeta" min="0.05" max="2" step="0.01" value={zeta} />
+		</label>
+		<label>
+			<span class="mono-label">Natural freq. ω<sub>n</sub> <output data-for="omega"></output></span>
+			<input type="range" name="omega" min="0.5" max="6" step="0.1" value={omega} />
+		</label>
+	</div>
+	{caption && <p class="caption">{caption}</p>}
+</step-response>
+
+<script>
+	const W = 600;
+	const H = 300;
+	const PAD = { l: 44, r: 16, t: 16, b: 32 };
+	const T_MAX = 10;
+	const Y_MAX = 2;
+
+	/** Unit step response of ωn² / (s² + 2ζωn s + ωn²). */
+	function response(t: number, zeta: number, wn: number) {
+		if (zeta < 1) {
+			const wd = wn * Math.sqrt(1 - zeta * zeta);
+			const phi = Math.acos(zeta);
+			return 1 - (Math.exp(-zeta * wn * t) / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t + phi);
+		}
+		if (zeta === 1) return 1 - Math.exp(-wn * t) * (1 + wn * t);
+		const r = Math.sqrt(zeta * zeta - 1);
+		const p1 = -wn * (zeta - r);
+		const p2 = -wn * (zeta + r);
+		return 1 + (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p1 - p2);
+	}
+
+	const x = (t: number) => PAD.l + (t / T_MAX) * (W - PAD.l - PAD.r);
+	const y = (v: number) => H - PAD.b - (Math.min(v, Y_MAX) / Y_MAX) * (H - PAD.t - PAD.b);
+
+	class StepResponse extends HTMLElement {
+		connectedCallback() {
+			const svgNS = 'http://www.w3.org/2000/svg';
+			const axes = this.querySelector('.axes')!;
+			const line = (x1: number, y1: number, x2: number, y2: number, cls: string) => {
+				const el = document.createElementNS(svgNS, 'line');
+				Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => el.setAttribute(k, String(v)));
+				el.setAttribute('class', cls);
+				axes.append(el);
+			};
+			const label = (text: string, lx: number, ly: number, anchor: string) => {
+				const el = document.createElementNS(svgNS, 'text');
+				el.setAttribute('x', String(lx));
+				el.setAttribute('y', String(ly));
+				el.setAttribute('text-anchor', anchor);
+				el.textContent = text;
+				axes.append(el);
+			};
+			for (let t = 0; t <= T_MAX; t += 1) {
+				line(x(t), PAD.t, x(t), H - PAD.b, t === 0 ? 'axis' : 'grid');
+				if (t % 2 === 0) label(`${t}s`, x(t), H - PAD.b + 18, 'middle');
+			}
+			for (let v = 0; v <= Y_MAX; v += 0.25) {
+				line(PAD.l, y(v), W - PAD.r, y(v), v === 0 ? 'axis' : 'grid');
+				if (v % 0.5 === 0) label(v.toFixed(1), PAD.l - 8, y(v) + 4, 'end');
+			}
+			this.querySelector('.reference')!.setAttribute('d', `M${x(0)} ${y(1)}H${x(T_MAX)}`);
+
+			this.querySelectorAll('input').forEach((input) => input.addEventListener('input', () => this.draw()));
+			this.draw();
+		}
+
+		draw() {
+			const zeta = Number(this.querySelector<HTMLInputElement>('[name=zeta]')!.value);
+			const wn = Number(this.querySelector<HTMLInputElement>('[name=omega]')!.value);
+			const points: string[] = [];
+			for (let i = 0; i <= 300; i++) {
+				const t = (i / 300) * T_MAX;
+				points.push(`${x(t).toFixed(1)} ${y(response(t, zeta, wn)).toFixed(1)}`);
+			}
+			this.querySelector('.trace')!.setAttribute('d', 'M' + points.join('L'));
+
+			this.querySelector('[data-for=zeta]')!.textContent = zeta.toFixed(2);
+			this.querySelector('[data-for=omega]')!.textContent = `${wn.toFixed(1)} rad/s`;
+			const overshoot = zeta < 1 ? 100 * Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta)) : 0;
+			const settling = 4 / (zeta * wn);
+			this.querySelector('.readout')!.textContent =
+				`Overshoot ${overshoot.toFixed(1)}% · Settling ≈ ${settling.toFixed(2)} s`;
+		}
+	}
+
+	customElements.define('step-response', StepResponse);
+</script>
+
+<style>
+	.viz {
+		display: block;
+		margin: 2.2em 0;
+		border: var(--rule);
+		background: var(--cream);
+	}
+	.viz-head {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		padding: 0.55rem 0.9rem;
+		background: var(--ink);
+		color: var(--cream);
+	}
+	.readout {
+		color: var(--blush);
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		background: var(--grid), var(--cream);
+	}
+	svg :global(.grid) {
+		stroke: var(--grid-major);
+	}
+	svg :global(.axis) {
+		stroke: var(--ink);
+		stroke-width: 1.5;
+	}
+	svg :global(text) {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		fill: var(--ink-soft);
+	}
+	.reference {
+		fill: none;
+		stroke: var(--ink);
+		stroke-dasharray: 6 4;
+	}
+	.trace {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 3;
+		stroke-linejoin: round;
+	}
+	.controls {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem 1.5rem;
+		padding: 0.9rem;
+		border-top: var(--rule);
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+	}
+	output {
+		color: var(--cherry);
+	}
+	input[type='range'] {
+		width: 100%;
+		accent-color: var(--cherry);
+	}
+	.caption {
+		margin: 0;
+		padding: 0 0.9rem 0.9rem;
+		font-size: 0.88em;
+		color: var(--ink-soft);
+	}
+	@media (max-width: 520px) {
+		.controls {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

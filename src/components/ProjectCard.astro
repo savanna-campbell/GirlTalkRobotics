@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { projectUrl } from '../utils/site';
+import TechPlate from './TechPlate.astro';
+import StatusStamp from './StatusStamp.astro';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	index: number;
+}
+
+const { project, index } = Astro.props;
+const { title, summary, cover, coverAlt, status, stack } = project.data;
+---
+
+<article class="card">
+	<a class="cover" href={projectUrl(project)} tabindex="-1" aria-hidden="true">
+		{
+			cover ? (
+				<Image src={cover} alt={coverAlt} width={800} height={520} />
+			) : (
+				<TechPlate seed={project.id} label={title} fig={index} />
+			)
+		}
+		<StatusStamp status={status} />
+	</a>
+	<div class="body">
+		{project.data.placeholder && <span class="placeholder-badge">Placeholder</span>}
+		<h3><a href={projectUrl(project)}>{title}</a></h3>
+		<p>{summary}</p>
+		{
+			stack.length > 0 && (
+				<ul class="stack" aria-label="Stack">
+					{stack.map((item) => (
+						<li class="tag-link">{item}</li>
+					))}
+				</ul>
+			)
+		}
+	</div>
+</article>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		background: var(--cream);
+		border: var(--rule);
+	}
+	.card:hover {
+		background: var(--blush-soft);
+	}
+	.cover {
+		position: relative;
+		display: block;
+		aspect-ratio: 400 / 260;
+		overflow: hidden;
+		border-bottom: var(--rule);
+	}
+	.cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+	.cover :global(.stamp) {
+		position: absolute;
+		top: 0.8rem;
+		right: 0.8rem;
+	}
+	.body {
+		padding: 1.1rem 1.2rem 1.3rem;
+	}
+	h3 {
+		font-size: 1.5rem;
+		font-style: italic;
+		margin: 0 0 0.4rem;
+	}
+	h3 a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	h3 a:hover {
+		color: var(--cherry);
+	}
+	/* Make the whole card clickable via the title link. */
+	.card {
+		position: relative;
+	}
+	h3 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	p {
+		margin: 0;
+		font-size: 0.95em;
+		color: var(--ink-soft);
+	}
+	.stack {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		list-style: none;
+		margin: 1rem 0 0;
+		padding: 0;
+	}
+</style>

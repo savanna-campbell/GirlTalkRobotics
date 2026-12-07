@@ -1,0 +1,261 @@
+---
+title: 'Positive (Semi)definite Matrices in Robotics'
+description: 'Why are positive definite matrices so prevalent in Robotics and mathematics? Why do we learn about them in our math classes? Here is why.'
+pubDate: 'Oct 16 2026'
+category: mathematics
+tags: ['matrices', 'optimization']
+featured: true
+placeholder: false
+---
+
+## Intro
+
+I'm a college student studying applied mathematics, and a lot of the things I learn in class seem so unrelated to everything outside of a math textbook that I've decided to do some digging. I'm absolutely a beginner, so if I get anything wrong, please correct me, but for now I'm going to start a deep dive on these things that pop up everywhere for some inconceivable reason: Positive (Semi)definite (PSD) Matrices.
+
+We're going to start off with their definition, go into how to prove they're positive (semi)definite, and then show a variety of applications on why they're useful. Let's get started.
+
+So what is a Positive Semidefinite Matrix? Here:
+$$
+x^TAx\geq0\quad \forall x
+$$
+It's a real symmetric matrix, A, where if you multiply it on both sides by a nonzero vector, x, the result is always greater than or equal to 0.
+
+Now, the Positive Semidefinite Matrix has a more famous and popular brother named the Positive Definite Matrix:
+$$
+x^TAx>0\quad \forall x\neq0
+$$
+Very similar to the PSD matrix, except greater than 0 for all nonzero x.
+
+So, okay, seems easy so far. But we've run into a problem — how in the world do we know that a matrix is positive for EVERY x?
+
+It turns out that the secret in understanding these matrices lies in the eigenvalues.
+
+An eigenvalue is defined as follows:
+$$
+Aw=\lambda w
+$$
+If you can apply A to some vector w (eigenvector), the result will be the vector scaled by some scalar (eigenvalue).
+
+Now, enter spectral theorem.
+
+![Koolaid Man](/public/images/psd_matrices/coolaid.png)
+
+Let A be a real, symmetric, n-by-n matrix. For those of you who don't know, symmetric means $A=A^T$
+
+Spectral Theorem guarantees
+
+- All eigenvalues of A are real
+
+- There exists an orthonormal basis of Rn consisting of eigenvectors of A
+
+- A is orthogonally diagonalizable. Aka:
+$$
+A=Q\Lambda Q^T
+$$
+where Q is an orthogonal matrix whose columns are eigenvectors of A, and Λ is a diagonal matrix containing the corresponding eigenvalues.
+
+Have I lost you yet? I hope not.
+
+For all intents and purposes of this article, we only care about #3 on that list. A matrix being diagonal means that all entries off the diagonal are 0, and let's us do some cool math like this:
+$$
+\begin{aligned} x^TAx &= x^TQ\Lambda Q^Tx\\ &=(Q^Tx)^T\Lambda(Q^Tx) \end {aligned}
+$$
+I don't really care about QTx so I'm going to rename it y. Since Q is orthogonal, it's invertible, meaning x is nonzero if and only if y is nonzero.
+$$
+\begin{aligned} x^TAx &= y^T\Lambda y\\ &=\sum_{i=1}^n\sum_{j=1}^n \Lambda_{ij}y_iy_j\\ &=\sum_{i=1}^n \Lambda_iy_i^2 \end{aligned}
+$$
+so we see that yi2 is always going to be nonnegative. So if we have any negative or zero eigenvalues, we can choose some y with a 1 corresponding to that eigenvalue (all other entries being 0) and get a negative or zero value on our sum. This means if we want our sum to come out positive for all nonzero y's (and therefore all x's), we need to have positive eigenvalues. On the converse, if we have positive eigenvalues, every nonzero y will come out with a positive sum.
+
+Thus we see:
+
+    A is positive definite if and only if it has positive eigenvalues.
+
+    A is positive semidefinite if and only if it has nonnegative eigenvalues. 
+
+We can figure out if a matrix is positive (semi)definite now!
+
+Beautiful. Glorious. Why do I care?
+
+We're going to focus on three applications here: Positive Definite Hessians, Positive Definite Mass Matrices, and Positive Semidefinite Graph Laplacians.
+
+Let's start with Optimization:
+## Optimization
+
+Let's say you want to move one of these guys:
+![unitree go2](/public/images/psd_matrices/go2.png)
+
+So you throw a Model Predictive Controller (MPC) on it. Our super basic MPC works by first being given a reference trajectory. Then, it uses a model of the robot's dynamics to predict its future motion. Its goal is to optimize a sequence of controls to minimize its loss function which penalizes for both distance from reference trajectory and magnitude of controls.
+
+We can reformulate our problem as a Quadratic Programming problem of the form
+$$
+\begin{aligned} 
+\min_U \quad & \frac{1}{2}U^THU+U^Tg\\ 
+\text{s.t.} \quad & \underline{c}\leq CU \leq \overline{c} 
+\end{aligned}
+$$
+If you want to see how it was reformulated like this you can read the paper here.
+
+The important parts of these equations are that C is the constraint matrix, U is our controls, g is our coefficients for the linear part of the cost function, and H is the Hessian matrix.
+
+If you didn't see it immediately, hold on to your seats baby, because UTHU is hinting at our positive (semi)definite form.
+
+So what is a Hessian?
+$$
+H_f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \frac{\partial^2 f}{\partial x_1 \partial x_2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\[10pt] \frac{\partial^2 f}{\partial x_2 \partial x_1} & \frac{\partial^2 f}{\partial x_2^2} & \cdots & \frac{\partial^2 f}{\partial x_2 \partial x_n} \\[10pt] \vdots & \vdots & \ddots & \vdots \\[10pt] \frac{\partial^2 f}{\partial x_n \partial x_1} & \frac{\partial^2 f}{\partial x_n \partial x_2} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix}
+$$
+BOO 👻. Looked scary to me the first time I saw it too.
+
+The Hessian boils down to containing all second order partial derivatives of a scalar valued function.
+
+It also happens to be real valued and square symmetric (foreshadowing?).
+
+Geometrically, you can think of the Hessian as a measure of curvature, or bendiness. Each of its eigenvectors is a direction in the function's domain, and the eigenvalues determine how much the function bends up or down in those directions.
+
+Here's the juicy part: if the Hessian is positive definite, our MPC problem is guaranteed to have at most one minimizer.
+
+If you think about the Hessian being positive definite, you know all the eigenvalues are positive, meaning in every direction, the function is bending upwards.
+
+This means we have a strictly convex function:
+
+It'd look something like this.
+![convex function image](/public/images/psd_matrices/convex.png)
+
+Since our function looks like this, our solver won't get stuck in suboptimal minima, so any minima it finds is the global one. Being strictly convex also guarantees we have at most one control sequence minimizes the loss function while adhering to the constraints.
+
+You starting to see why positive definite matrices are cool? Me too.
+
+Okay next application: 
+## Classical Mechanics.
+
+We're still working on that robot from earlier. We've grown fond of it. Now that we have a series of optimal controls and we've applied them, we want to predict how the robot will react. It's time to put on our mechanical engineering hats.
+
+We're going to analyze the leg of the robot as a series of masses and joints. For this, we’ll use the equations of motion of a general robotic manipulator:
+$$
+M(q)\ddot{q}+C(q,\dot{q})\dot{q}+g(q)=\tau
+$$
+Where 𝜏 is our generalized forces, g is gravity, C is our centrifugal and Coriolis terms, and M is our mass matrix. Our joint coordinates are represented by q. Today, we'll just be looking at the mass matrix.
+
+We can look at kinetic energy a few ways:
+$$
+\begin{aligned} KE &=\frac{1}{2}mv^2 \quad & (1)\\ &=\frac{1}{2}v^Tmv\quad &(2)\\ &=\frac{1}{2}\dot{q}^TM(q)\dot{q}\quad &(3) \end{aligned}
+$$
+where (1) is scalar form, (2) comes about if v is a vector and (3) is for our mass matrix.
+
+When we think about physical systems, we can see from equation 1 that kinetic energy will always be positive for nonzero velocity unless mass is zero. Thus in equation 3 it must be the case that M(q) is a positive definite matrix.
+
+There's a point I want to make here that I'm going to pull from Gregory Gunderson's blog which you can visit here. The quote goes like this “Positive definite matrices can be viewed as multivariate analogs to strictly positive real numbers, while positive semi-definite matrices can be viewed as multivariate analogs to nonnegative real numbers.”
+
+It turns out we see positive definite matrices all over the place in physics, especially when dealing with energy, and it's because that's how we model the effects of positive scalars in matrix form.
+
+In forward dynamics, we're primarily concerned with the acceleration of the robot, so let's switch up our equation.
+$$
+M(q)\ddot{q}=\tau-C(q,\dot{q})\dot{q}-g(q)
+$$
+So to solve for acceleration, we need M(q) to be invertible. Lucky us, according to Wolfram Alpha, one of the conditions for a matrix being invertible is that “0 fails to be an eigenvalue of A” and since M(q) is positive definite, it only has positive eigenvalues.
+
+Knowing that M is invertible is great, that means we have a unique solution. However, it's actually very computationally expensive to calculate the inverse of a matrix. Well, our luck strikes again because M being positive definite gives us access to the Cholesky Factorization.
+![meme](/public/images/psd_matrices/singing.png)
+
+Cholesky Factorization allows us to factor our matrix into this form
+$$
+M(q) = LL^T
+$$
+Where L is a lower triangular matrix. A lower triangular matrix is a matrix where all the terms above the diagonal are zero. This is surprisingly inexpensive; it's about half the computation cost as a general LU factorization. Then we just need to solve our equation in 2 steps:
+$$
+\begin{aligned} &\text{step 1:}\quad Ly=\tau-C(q,\dot{q})\dot{q}-g(q)\\ &\text{step 2:}\quad L^T\ddot{q}=y \end{aligned}
+$$
+First solve for y, then solve for acceleration. If you write out a system of equations using a lower triangular matrix, you'll see why these are so easy to solve.
+
+Epic, now we know that these things show up all over the place, why they show up all over the place, and how they can create computationally efficient algorithms. Let's move on.
+
+## Graph Laplacians
+
+We loved that robot so much that we bought 10 more! Our neighbor is going on vacation and noticed that we own 10 quadrupeds, so she asked if our quadrupeds could do her a favor and watch her cat.
+![cat](/public/images/psd_matrices/cat.png)
+
+We owe her one, and her cat is cute, so why not?
+
+The first step in watching her cat is to know whether your robots can agree on where the cat is in the first place. Here's where graph theory comes in.
+![graph](/public/images/psd_matrices/example-graph.png)
+
+We can think of each robot as a node (see those numbered circles?) and who the robot can talk to as an edge (the lines). In this scenario we'll be using an undirected graph, which means if two robots are connected, they can send information to each other.
+
+We're interested in three matrices from this graph:
+
+- D the diagonal degree matrix. It measures how many neighbors each node has.
+
+- A the adjacency matrix. This one measures which robots are connected.
+
+- L the laplacian.
+
+L=D-A
+
+The idea behind L is that it measures disagreement between nodes. Say each robot produces a position and we stack those positions in a vector x. Then (Lx)i would give us the difference between the i-th element's state and the state of its neighbors. However, more often than not we want a single number to tell use total squared disagreement. We can get that with
+x^TLx
+
+And fun fact, L is positive semi-definite. Let me show you why:
+$$
+\begin{aligned} x^TLx&=x^T(D-A)x\\ &=x^TDx-x^TAx\\ &=\sum_i^n d_{ii}x_i^2-\sum_i^n\sum_j^na_{ij}x_ix_j\\ &=\sum_i^n\sum_j^na_{ij}x_i^2-\sum_i^n\sum_j^na_{ij}x_ix_j\\ &=\frac{1}{2}\sum_i^n\sum_j^na_{ij}(x_i^2+x_j^2)-\sum_i^n\sum_j^na_{ij}x_ix_j\\ &=\frac{1}{2}\sum_i^n\sum_j^na_{ij}(x_i^2-2x_ix_j+x_j^2)\\ &=\frac{1}{2}\sum_i^n\sum_i^na_{ij}(x_i-x_j)^2 \end{aligned}
+$$
+Turns out L is equivalent to a sum of squares, and A doesn't have any negative entries, so you end up with a nonnegative result. L is not positive definite because say x is a vector of 1's, then our result would be zero for nonzero x.
+
+Since L is positive semidefinite, we know that its eigenvalues are nonnegative.
+
+Once more, why do we care?
+
+Well we don't want the robots to just keep disagreeing forever, we usually want them to converge on a consensus. So we're going to use a little thing called continuous-time linear consensus. So every robot is going to change its guess of where the cat is by this equation:
+$$
+\dot{x}_i=\sum_j^na_{ij}(x_j-x_i)
+$$
+
+The motivation behind this algorithm is that the robot will change its mind based on how much its neighbors disagree with it.
+
+Now we're going to do a pretty cool trick here:
+$$
+\begin{aligned} 
+\dot{x}_i&=\sum_j^na_{ij}(x_j-x_i)\\ 
+&=\sum_j^na_{ij}x_j-d_ix_i
+\\ &=-Lx 
+\end{aligned}
+$$
+The exciting part is how our change in x relates back to our laplacian. But let's dive even deeper. Remember the spectral theorem?
+$$
+\begin{aligned} \dot{x} &= -Lx\\ \dot{x}&=-Q\Lambda Q^Tx\\ Q^T\dot{x}&=-\Lambda Q^Tx \qquad \text{let }y=Q^Tx\\ \dot{y}&=-\Lambda y \end{aligned}
+$$
+The third equality follows from Q being orthonormal meaning QTQ = I. So now we have n independent equations. And this is a solved differential equation too:
+$$
+y_i(t)=y_i(0)e^{-\lambda_i t}
+$$
+Getting this back in terms of x gives us:
+$$
+\begin{aligned} x(t) &= Qy\\ &=\sum_i^nc_ie^{-\lambda_it}v_i \end{aligned}
+$$
+Qy is a linear combination of the elements of y times the columns of Q where each column of Q is an eigenvector (represented by vi).
+
+Since none of our eigenvalues are negative, it's guaranteed that all of our y's will decay or remain constant with time. This actually gives us something called Lyapunov Stability which guarantees that small perturbations in our system stay small.
+
+This alone does not guarantee that our robots will agree where the cat is, it just guarantees that their disagreement won't get worse. However, let's say all the robots can talk to each other. If every node has a path to every other node, our graph is “connected”. And our graph is connected if and only if L has only one zero eigenvalue.
+
+Earlier we said if x was a vector of 1's, L was guaranteed to be zero. That's the agreement vector. If the rest are nonzero, the contribution of each of the other set of vectors decays towards zero, so as time approaches infinity, our system converges to a scalar multiple of the agreement vector.
+
+From this example we see this thing called a spectral guarantee, which is actually a guarantee about how your system behaves based on its eigenvalues, regardless of its initial conditions.
+
+## Summary
+
+We did it! We got to the end. From this article here are the main things I've learned (and maybe you have too):
+
+- positive definite matrices are a multivariate analog for positive numbers
+
+- positive definite matrices guarantee strict convexity (and thus at most one minimizer)
+
+- positive definite matrices guarantee invertibility and let you use Cholesky Factorization
+
+- semipositive and positive definite matrices give you pretty cool spectral guarantees
+
+Questions
+
+- Can you tell what the robots final agreement vector looks like?
+
+- Where else have you seen Hessians pop up?
+
+

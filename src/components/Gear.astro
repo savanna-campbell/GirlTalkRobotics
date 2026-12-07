@@ -1,0 +1,91 @@
+---
+// Spur gear drawn as cherry line art with a specification box.
+// Module m = 2 mm, N = 24 teeth, so pitch radius r = mN/2 = 24 mm.
+// Drawn at 3 px per mm: addendum circle r + m, dedendum circle r − 1.25m.
+const N = 24;
+const m = 2;
+const scale = 3;
+const cx = 150;
+const cy = 150;
+const rPitch = ((m * N) / 2) * scale;
+const rTip = rPitch + m * scale;
+const rRoot = rPitch - 1.25 * m * scale;
+
+const pt = (r: number, a: number) =>
+	`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+const step = (2 * Math.PI) / N;
+const outline =
+	Array.from({ length: N }, (_, i) => {
+		const a = i * step;
+		// root land, flank up, tip land, flank down
+		return [
+			pt(rRoot, a),
+			pt(rRoot, a + step * 0.25),
+			pt(rTip, a + step * 0.37),
+			pt(rTip, a + step * 0.63),
+			pt(rRoot, a + step * 0.75),
+		].join('L');
+	})
+		.map((seg, i) => (i === 0 ? `M${seg}` : `L${seg}`))
+		.join('') + 'Z';
+const spokes = [0, 1, 2, 3, 4].map((i) => (i * 2 * Math.PI) / 5 - Math.PI / 2);
+---
+
+<svg class="gear" viewBox="0 0 400 300" role="img" aria-label="Line drawing of a 24-tooth spur gear with its specification">
+	<g class="art">
+		<path class="dash fine" d={`M${cx - rTip - 18} ${cy}H${cx + rTip + 18}M${cx} ${cy - rTip - 18}V${cy + rTip + 18}`}></path>
+		<path d={outline}></path>
+		<circle class="dash fine" cx={cx} cy={cy} r={rPitch}></circle>
+		<circle cx={cx} cy={cy} r={rRoot - 12}></circle>
+		{spokes.map((a) => <circle class="fine" cx={cx + 30 * Math.cos(a)} cy={cy + 30 * Math.sin(a)} r="7" />)}
+		<circle class="cream" cx={cx} cy={cy} r="12"></circle>
+		<path class="fine" d={`M${cx - 4} ${cy - 12}v-4h8v4`}></path>
+		<!-- pitch-radius dimension -->
+		<path class="fine" d={`M${cx} ${cy}L${pt(rPitch, -Math.PI / 4)}`}></path>
+		<path class="solid" d={`M${pt(rPitch, -Math.PI / 4)}l-9 1l4 4z`}></path>
+	</g>
+	<text class="math" x={cx + 30} y={cy - 36}>r</text>
+	<g class="spec">
+		<rect x="268" y="96" width="112" height="100"></rect>
+		<text class="math" x="284" y="126">r = 24 mm</text>
+		<text class="math" x="284" y="154">N = 24</text>
+		<text class="math" x="284" y="182">m = 2 mm</text>
+	</g>
+</svg>
+
+<style>
+	.gear {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.art :is(path, circle) {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 1.75;
+		stroke-linejoin: round;
+	}
+	.art .fine {
+		stroke-width: 1;
+	}
+	.art .dash {
+		stroke-dasharray: 6 3 2 3;
+	}
+	.art .cream {
+		fill: var(--cream);
+	}
+	.art .solid {
+		fill: var(--cherry);
+		stroke: none;
+	}
+	.spec rect {
+		fill: var(--cream);
+		stroke: var(--cherry);
+	}
+	.math {
+		font-family: var(--font-body);
+		font-style: italic;
+		font-size: 17px;
+		fill: var(--cherry);
+	}
+</style>

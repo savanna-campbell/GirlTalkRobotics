@@ -1,0 +1,53 @@
+---
+// The masthead mark: a heart drawn like a part on a datasheet, with a
+// pivot joint and centre marks. `inverse` draws it in cream for cherry backgrounds.
+interface Props {
+	size?: number;
+	class?: string;
+	inverse?: boolean;
+}
+
+const { size = 36, class: className, inverse = false } = Astro.props;
+---
+
+<svg
+	class:list={['logo', className, { inverse }]}
+	width={size}
+	height={size}
+	viewBox="0 0 40 40"
+	aria-hidden="true"
+	fill="none"
+>
+	<path
+		class="heart"
+		d="M20 34 L6.5 20.5 A7.6 7.6 0 0 1 20 10 A7.6 7.6 0 0 1 33.5 20.5 Z"
+		stroke-width="2"
+		stroke-linejoin="round"></path>
+	<circle class="joint" cx="20" cy="20" r="4.2" stroke-width="2"></circle>
+	<path class="marks" d="M20 2v6M20 32v6M2 20h4M34 20h4" stroke-width="1.5"></path>
+</svg>
+
+<style>
+	.heart {
+		fill: var(--cherry);
+		stroke: var(--ink);
+	}
+	.joint {
+		fill: var(--cream);
+		stroke: var(--ink);
+	}
+	.marks {
+		stroke: var(--ink);
+	}
+	.inverse .heart {
+		fill: var(--cream);
+		stroke: var(--cream);
+	}
+	.inverse .joint {
+		fill: var(--cherry);
+		stroke: var(--cream);
+	}
+	.inverse .marks {
+		stroke: var(--cream);
+	}
+</style>

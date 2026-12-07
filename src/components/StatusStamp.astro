@@ -1,0 +1,35 @@
+---
+interface Props {
+	status: 'active' | 'complete' | 'shelved';
+}
+
+const { status } = Astro.props;
+const labels = { active: 'On the bench', complete: 'Complete', shelved: 'Shelved' };
+---
+
+<span class:list={['stamp', status]}>{labels[status]}</span>
+
+<style>
+	.stamp {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		padding: 0.35em 0.65em;
+		border: 1.5px solid currentColor;
+		background: var(--cream);
+		transform: rotate(-3deg);
+	}
+	.active {
+		color: var(--cherry);
+	}
+	.complete {
+		color: var(--ink);
+	}
+	.shelved {
+		color: var(--ink-soft);
+		border-style: dashed;
+	}
+</style>

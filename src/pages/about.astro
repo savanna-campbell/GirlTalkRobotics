@@ -1,63 +1,89 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import { SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/site';
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<BaseLayout title="About" description={`About ${SITE_TITLE} and the person behind it.`}>
+	<header class="page-head grid-paper">
+		<div class="wrap">
+			<span class="kicker">About the publication</span>
+			<h1>Hello from the bench.</h1>
+			<p>Notes on mathematics, robotics, and building things that move, written with care and no hurry.</p>
+		</div>
+	</header>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+	<div class="wrap about">
+		<div class="prose">
+			
+			<p class="lede">
+				At Girl Talk: Robotics, we love hardcore math. We want to get into the nitty gritty of robotic systems. Expect math heavy tangents, CAD, funny projects, and a whole lot more. :)
+			</p>
+			<p>
+				I’m Savanna, an applied mathematics student from UC Berkeley interested in controls and robotics hoping to learn in a public space. I hope you can come learn with me!
+			</p>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+			<figure class="dk">
+				<a href={withBase('/images/aboutme/dunningkruger.png')} title="Open full size">
+					<img
+						src={withBase('/images/aboutme/dunningkruger.png')}
+						alt="A Dunning–Kruger curve plotting confidence against competence, rising to the Peak of Mount Stupid, dropping into the Valley of Despair, then climbing the Slope of Enlightenment to the Plateau of Sustainability. A photo of Savanna sits at the bottom of the Valley of Despair."
+						width="1620"
+						height="1272"
+						loading="lazy"
+					/>
+				</a>
+				<figcaption>Current location: Valley of Despair. Climbing.</figcaption>
+			</figure>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+			<h2>What you’ll find here</h2>
+			<ul>
+				<li><strong>Mathematics:</strong> linear algebra, probability, and the analysis that robotics leans on.</li>
+				<li><strong>Robotics:</strong> kinematics, dynamics, motion planning, and state estimation.</li>
+				<li><strong>Control theory:</strong> feedback from PID to state space, with interactive plots.</li>
+				<li><strong>Electronics:</strong> schematics, PCB layout, motor drivers, and bench measurements.</li>
+				<li><strong>Projects:</strong> long-running build logs, including the failures.</li>
+			</ul>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+			<h2>Say hello</h2>
+			<p>
+				Spotted an error, built something similar, or just want to talk shop? Corrections and
+				conversation are always welcome. You can also follow along with the <a
+					href={withBase('/rss.xml')}>RSS feed</a
+				>.
+			</p>
+		</div>
+
+	</div>
+</BaseLayout>
+
+<style>
+	.about {
+		padding-top: 2rem;
+	}
+	.placeholder-note {
+		padding: 0.6rem 0.8rem;
+		border: 1px dashed var(--ink-soft);
+		color: var(--ink-soft);
+	}
+	.lede {
+		font-size: 1.25em;
+		line-height: 1.5;
+	}
+	.dk {
+		margin: 2rem 0;
+	}
+	.dk img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: var(--rule);
+		background: #fff;
+	}
+	.dk figcaption {
+		margin-top: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--ink-soft);
+	}
+</style>

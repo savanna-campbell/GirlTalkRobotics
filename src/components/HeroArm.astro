@@ -1,0 +1,129 @@
+---
+// A two-link arm drawn as cherry line art on a dimensioned drawing, reaching
+// for a heart-shaped target. Used in the homepage masthead and the inverse
+// kinematics article. Geometry: θ1 = 60°, θ2 = −50°, l1 = 180, l2 = 170,
+// base at (130, 400).
+---
+
+<svg class="hero-arm" viewBox="0 0 520 480" role="img" aria-labelledby="hero-arm-title">
+	<title id="hero-arm-title">
+		Technical drawing of a two-link robot arm with joint angles θ1 and θ2 reaching toward a heart
+	</title>
+	<g class="art">
+		<!-- Ground and pedestal -->
+		<path d="M40 440H330"></path>
+		<path
+			class="fine"
+			d="M50 440l-12 14M80 440l-12 14M110 440l-12 14M140 440l-12 14M170 440l-12 14M200 440l-12 14M230 440l-12 14M260 440l-12 14M290 440l-12 14M320 440l-12 14"
+		></path>
+		<path class="blush" d="M95 440L108 405H152L165 440Z"></path>
+
+		<!-- Reference lines and angle arcs -->
+		<path class="fine dash" d="M130 400H270M220 244.1L265 166.2"></path>
+		<path class="fine" d="M190 400A60 60 0 0 0 160 348.04M247.5 196.47A55 55 0 0 1 274.16 234.55"></path>
+
+		<!-- Links: hollow bodies with a centre line -->
+		<path class="link-outline" d="M130 400L220 244.1L387.4 214.6"></path>
+		<path class="link-body" d="M130 400L220 244.1L387.4 214.6"></path>
+		<path class="fine dash" d="M130 400L220 244.1L387.4 214.6"></path>
+
+		<!-- Gripper -->
+		<path class="thick" d="M387.4 214.6l22 -16M387.4 214.6l26 8"></path>
+
+		<!-- Joints -->
+		<circle class="cream" cx="130" cy="400" r="17"></circle>
+		<circle class="cream" cx="130" cy="400" r="7"></circle>
+		<circle class="cream" cx="220" cy="244.1" r="15"></circle>
+		<circle class="cream" cx="220" cy="244.1" r="6"></circle>
+		<circle class="cream" cx="387.4" cy="214.6" r="9"></circle>
+
+		<!-- Dimension lines -->
+		<path
+			class="fine"
+			d="M100.6 383L190.6 227.1M100.6 383l-4 -12M100.6 383l9 -8M190.6 227.1l4 12M190.6 227.1l-9 8"
+		></path>
+		<path
+			class="fine"
+			d="M225.9 277.6L393.3 248.1M225.9 277.6l11 -7M225.9 277.6l12 3M393.3 248.1l-11 7M393.3 248.1l-12 -3"
+		></path>
+
+		<!-- Target -->
+		<path class="fine" d="M410 175H490M450 135V215"></path>
+		<circle class="fine dash" cx="450" cy="175" r="30"></circle>
+		<path class="solid" d="M450 192L436 178A8.4 8.4 0 0 1 450 166A8.4 8.4 0 0 1 464 178Z"></path>
+		<path class="fine dash" d="M413 210L433 190"></path>
+
+		<!-- Axes at the base -->
+		<path d="M40 470H90M40 470V420"></path>
+		<path class="solid" d="M90 470l-7 -4v8zM40 420l-4 7h8z"></path>
+	</g>
+
+	<g class="math">
+		<text x="196" y="384">θ₁</text>
+		<text x="276" y="206">θ₂</text>
+		<text x="120" y="300">l₁</text>
+		<text x="306" y="290">l₂</text>
+		<text x="95" y="478" class="small">x</text>
+		<text x="28" y="420" class="small">y</text>
+	</g>
+	<g class="notes">
+		<text x="400" y="118">TARGET (x*, y*)</text>
+		<text x="250" y="420">J1 · BASE</text>
+		<text x="150" y="226">J2</text>
+	</g>
+</svg>
+
+<style>
+	.hero-arm {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.art :is(path, circle) {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.art .fine {
+		stroke-width: 1;
+	}
+	.art .dash {
+		stroke-dasharray: 6 4;
+	}
+	.art .thick {
+		stroke-width: 6;
+	}
+	.art .blush {
+		fill: var(--blush-soft);
+	}
+	.art .cream {
+		fill: var(--cream);
+	}
+	.art .solid {
+		fill: var(--cherry);
+	}
+	.art .link-outline {
+		stroke-width: 30;
+	}
+	.art .link-body {
+		stroke: var(--cream);
+		stroke-width: 26;
+	}
+	.math text {
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: 20px;
+		fill: var(--cherry);
+	}
+	.math .small {
+		font-size: 15px;
+	}
+	.notes text {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 1px;
+		fill: var(--cherry);
+	}
+</style>

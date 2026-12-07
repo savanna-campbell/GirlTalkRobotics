@@ -1,0 +1,107 @@
+---
+// A ruled index of posts: date, category, title, and description in a
+// datasheet-style row. Used by the archive, category, and tag pages.
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabel, categoryUrl, postUrl } from '../utils/site';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	showCategory?: boolean;
+}
+
+const { posts, showCategory = true } = Astro.props;
+---
+
+<ol class="post-list">
+	{
+		posts.map((post) => (
+			<li>
+				<div class="meta">
+					<FormattedDate date={post.data.pubDate} format="numeric" />
+					{showCategory && (
+						<a class="cat" href={categoryUrl(post.data.category)}>
+							{categoryLabel(post.data.category)}
+						</a>
+					)}
+					{post.data.draft && <span class="draft">Draft</span>}
+					{post.data.placeholder && <span class="placeholder-badge">Placeholder</span>}
+				</div>
+				<div class="body">
+					<h3>
+						<a href={postUrl(post)}>{post.data.title}</a>
+					</h3>
+					<p>{post.data.description}</p>
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.post-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: var(--rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: 11rem 1fr;
+		gap: 0.4rem 2rem;
+		padding-block: 1.4rem;
+		border-bottom: var(--rule-quiet);
+	}
+	.meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		align-items: flex-start;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+		padding-top: 0.35rem;
+	}
+	.cat {
+		color: var(--cherry);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+	}
+	.cat:hover {
+		text-decoration: underline;
+	}
+	.draft {
+		background: var(--blush-soft);
+		padding: 0.1em 0.4em;
+		text-transform: uppercase;
+	}
+	h3 {
+		font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+		margin: 0 0 0.3rem;
+	}
+	h3 a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	h3 a:hover {
+		color: var(--cherry);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+	}
+	p {
+		margin: 0;
+		color: var(--ink-soft);
+		max-width: 60ch;
+	}
+	@media (max-width: 640px) {
+		li {
+			grid-template-columns: 1fr;
+		}
+		.meta {
+			flex-direction: row;
+			gap: 1rem;
+			padding-top: 0;
+		}
+	}
+</style>

@@ -1,125 +1,315 @@
 /*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+  Girl Talk: Robotics — global styles.
+
+  Everything visual starts from the tokens in :root below. Change the four
+  base colours and every derived shade follows (via color-mix). Fonts are
+  loaded in astro.config.mjs and exposed as --font-display / --font-body /
+  --font-mono.
+*/
 
 :root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
-	--black: 15, 18, 25;
-	--gray: 96, 115, 159;
-	--gray-light: 229, 233, 240;
-	--gray-dark: 34, 41, 57;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
-	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
+	/* ---------- Base palette ---------- */
+	--cream: #fff8ee; /* background */
+	--cherry: #c1121f; /* primary */
+	--blush: #f4a7b9; /* secondary */
+	--ink: #241818; /* text */
+
+	/* ---------- Derived shades ---------- */
+	--cherry-deep: color-mix(in srgb, var(--cherry) 75%, black);
+	--blush-soft: color-mix(in srgb, var(--blush) 35%, var(--cream));
+	--cream-deep: color-mix(in srgb, var(--cream) 92%, var(--ink));
+	--ink-soft: color-mix(in srgb, var(--ink) 78%, var(--cream)); /* muted text, ~8:1 on cream */
+	--hairline: color-mix(in srgb, var(--cherry) 28%, var(--cream)); /* quiet dividers */
+	--grid-minor: color-mix(in srgb, var(--cherry) 3%, transparent);
+	--grid-major: color-mix(in srgb, var(--cherry) 7%, transparent);
+	--on-cherry-muted: color-mix(in srgb, var(--cream) 90%, var(--cherry)); /* secondary text on cherry */
+
+	/* ---------- Lines ---------- */
+	--rule: 1px solid var(--cherry);
+	--rule-quiet: 1px solid var(--hairline);
+	--rule-double: 3px double var(--cherry);
+
+	/* ---------- Typography ---------- */
+	--text-body: clamp(1.125rem, 1.08rem + 0.2vw, 1.1875rem); /* 18–19px article text */
+	--text-ui: 1rem;
+	--text-small: 0.875rem;
+	--text-label: 0.72rem;
+	--leading-body: 1.75;
+	--leading-tight: 1.08;
+
+	/* ---------- Layout & spacing ---------- */
+	--measure: 68ch; /* article reading width */
+	--wide: 1200px; /* page width */
+	--gutter: clamp(1rem, 4vw, 2.5rem);
+	--space-1: 0.5rem;
+	--space-2: 1rem;
+	--space-3: 1.5rem;
+	--space-4: 1.75rem;
+	--space-5: clamp(1.25rem, 2.5vw, 2rem); /* between homepage sections */
+
+	/* Drafting-paper texture: 12px minor and 60px major lines (hard-edged
+	   stripes, not visual gradients). */
+	--grid:
+		linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 60px 60px,
+		linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 60px 60px,
+		linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 12px 12px,
+		linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 12px 12px;
 }
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: 1.5rem;
+}
+
 body {
-	font-family: var(--font-atkinson);
 	margin: 0;
-	padding: 0;
-	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
-	background-size: 100% 600px;
-	word-wrap: break-word;
+	font-family: var(--font-body);
+	font-size: var(--text-ui);
+	line-height: 1.6;
+	color: var(--ink);
+	background: var(--cream);
+	text-rendering: optimizeLegibility;
 	overflow-wrap: break-word;
-	color: rgb(var(--gray-dark));
-	font-size: 20px;
-	line-height: 1.7;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	/* KaTeX numbers equations with these counters; reset once per page. */
+	counter-reset: katexEqnNo mmlEqnNo;
 }
-main {
-	width: 720px;
-	max-width: calc(100% - 2em);
-	margin: auto;
-	padding: 3em 1em;
+
+body > main {
+	flex: 1;
 }
+
+::selection {
+	background: var(--blush);
+	color: var(--ink);
+}
+
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-	margin: 0 0 0.5rem 0;
-	color: rgb(var(--black));
-	line-height: 1.2;
-}
-h1 {
-	font-size: 3.052em;
-}
-h2 {
-	font-size: 2.441em;
-}
-h3 {
-	font-size: 1.953em;
-}
-h4 {
-	font-size: 1.563em;
-}
-h5 {
-	font-size: 1.25em;
-}
-strong,
-b {
+	font-family: var(--font-display);
 	font-weight: 700;
+	line-height: var(--leading-tight);
+	margin: 0 0 0.5em;
 }
+
 a {
-	color: var(--accent);
+	color: var(--cherry);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
 }
 a:hover {
-	color: var(--accent);
+	color: var(--cherry-deep);
 }
-p {
-	margin-bottom: 1em;
+
+:focus-visible {
+	outline: 2px solid var(--cherry);
+	outline-offset: 3px;
 }
-.prose p {
-	margin-bottom: 2em;
-}
-textarea {
-	width: 100%;
-	font-size: 16px;
-}
-input {
-	font-size: 16px;
-}
-table {
-	width: 100%;
-}
-img {
+
+img,
+svg,
+video {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
 }
-code {
-	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
-	border-radius: 2px;
-}
+
+code,
+kbd,
+samp,
 pre {
-	padding: 1.5em;
-	border-radius: 8px;
+	font-family: var(--font-mono);
 }
-pre > code {
-	all: unset;
-}
-blockquote {
-	border-left: 4px solid var(--accent);
-	padding: 0 0 0 20px;
-	margin: 0;
-	font-size: 1.333em;
-}
+
 hr {
 	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
+	border-top: var(--rule);
+	margin: 2.5em 0;
 }
-@media (max-width: 720px) {
-	body {
-		font-size: 18px;
-	}
-	main {
-		padding: 1em;
-	}
+
+/* ---------- Shared building blocks ---------- */
+
+.wrap {
+	width: 100%;
+	max-width: var(--wide);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.grid-paper {
+	background: var(--grid), var(--cream);
+}
+
+/* Small uppercase monospace label for metadata, kickers, and annotations. */
+.mono-label {
+	font-family: var(--font-mono);
+	font-size: var(--text-label);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* Solid cherry tab for section and page labels ("Featured article", "The archive"). */
+.kicker {
+	display: inline-block;
+	margin: 0;
+	padding: 0.35em 0.7em;
+	font-family: var(--font-mono);
+	font-size: var(--text-label);
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	background: var(--cherry);
+	color: var(--cream);
+	text-decoration: none;
+}
+a.kicker:hover {
+	background: var(--cherry-deep);
+	color: var(--cream);
+}
+
+/* Homepage section heading: spaced caps, a cherry rule, and a "view all" link. */
+.section-head {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem 1.25rem;
+	margin-bottom: 1rem;
+}
+.section-head::after {
+	content: '';
+	order: 1;
+	flex: 1;
+	height: 1px;
+	background: var(--cherry);
+}
+.section-head h2 {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--ink);
+}
+.section-head a {
+	order: 2;
+	font-family: var(--font-mono);
+	font-size: 0.82rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--cherry);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.section-head a:hover {
+	text-decoration: underline;
+}
+
+/* Square buttons: solid cherry, or cream when sitting on cherry. */
+.btn {
+	display: inline-block;
+	padding: 0.65em 1.1em;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	text-decoration: none;
+	background: var(--cherry);
+	color: var(--cream);
+	border: 1px solid var(--cherry);
+}
+.btn:hover {
+	background: var(--cherry-deep);
+	border-color: var(--cherry-deep);
+	color: var(--cream);
+}
+.btn.on-cherry {
+	background: var(--cream);
+	color: var(--cherry);
+	border-color: var(--cream);
+}
+.btn.on-cherry:hover {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--cream);
+}
+
+.tag-link {
+	display: inline-block;
+	font-family: var(--font-mono);
+	font-size: var(--text-label);
+	line-height: 1;
+	padding: 0.4em 0.6em;
+	border: var(--rule);
+	color: var(--cherry);
+	text-decoration: none;
+	background: var(--cream);
+}
+a.tag-link:hover {
+	background: var(--blush-soft);
+	color: var(--cherry-deep);
+}
+
+/* Category label: solid cherry, used sparingly. */
+.chip {
+	display: inline-block;
+	font-family: var(--font-mono);
+	font-size: var(--text-label);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	padding: 0.35em 0.6em;
+	background: var(--cherry);
+	color: var(--cream);
+	text-decoration: none;
+}
+a.chip:hover {
+	background: var(--cherry-deep);
+	color: var(--cream);
+}
+
+/* Marks temporary sample content so it can't be mistaken for real posts. */
+.placeholder-badge {
+	display: inline-block;
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	padding: 0.2em 0.45em;
+	border: 1px dashed var(--ink-soft);
+	color: var(--ink-soft);
+	background: var(--cream);
+}
+
+.page-head {
+	border-bottom: 4px solid var(--cherry);
+	padding-block: clamp(1.5rem, 3.5vw, 2.5rem) 1.5rem;
+}
+.page-head h1 {
+	font-size: clamp(2.2rem, 1.6rem + 2.8vw, 3.75rem);
+	font-style: italic;
+	font-weight: 800;
+	margin: 0.3em 0 0.2em;
+}
+.page-head p {
+	max-width: 46ch;
+	margin: 0;
+	font-size: 1.15rem;
+	color: var(--ink-soft);
 }
 
 .sr-only {
@@ -130,12 +320,234 @@ hr {
 	height: 1px;
 	width: 1px;
 	overflow: hidden;
-	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
-	clip: rect(1px 1px 1px 1px);
-	/* maybe deprecated but we need to support legacy browsers */
 	clip: rect(1px, 1px, 1px, 1px);
-	/* modern browsers, clip-path works inwards from each corner */
 	clip-path: inset(50%);
-	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
+}
+
+/* ---------- Article prose ----------
+   Calm and legible: plain cream behind the text, a ~68ch measure, 18–19px
+   type with generous leading, and room for display math and code. */
+
+.prose {
+	max-width: var(--measure);
+	margin-inline: auto;
+	font-size: var(--text-body);
+	line-height: var(--leading-body);
+	counter-reset: figure;
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose table,
+.prose pre,
+.prose figure {
+	margin-block: 1.25em 0;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+	scroll-margin-top: 1.5rem;
+	text-wrap: balance;
+}
+.prose h2 {
+	font-size: 1.75em;
+	margin: 2.4em 0 0;
+	padding-top: 0.6em;
+	border-top: var(--rule);
+}
+.prose h3 {
+	font-size: 1.3em;
+	font-style: italic;
+	margin: 2em 0 0;
+}
+.prose h4 {
+	font-family: var(--font-mono);
+	font-size: 0.78em;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--cherry);
+	margin: 1.8em 0 0;
+}
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+	margin-top: 0.6em;
+}
+.prose li + li {
+	margin-top: 0.35em;
+}
+.prose ul {
+	list-style: square;
+}
+.prose li::marker {
+	color: var(--cherry);
+}
+.prose blockquote {
+	margin-inline: 0;
+	padding: 0.1em 0 0.1em 1.25em;
+	border-left: 2px solid var(--cherry);
+	font-style: italic;
+	color: var(--ink-soft);
+}
+.prose img,
+.prose video {
+	display: block;
+	margin-inline: auto;
+	border: var(--rule-quiet);
+}
+.prose iframe {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	height: auto;
+	border: var(--rule);
+}
+.prose :not(pre) > code {
+	font-size: 0.84em;
+	padding: 0.1em 0.35em;
+	background: var(--blush-soft);
+}
+.prose kbd {
+	font-size: 0.82em;
+	padding: 0.1em 0.4em;
+	border: 1px solid var(--ink);
+	border-bottom-width: 2px;
+	background: var(--cream);
+}
+.prose mark {
+	background: var(--blush);
+	color: inherit;
+	padding: 0 0.15em;
+}
+
+/* Tables scroll inside their own box so wide data never pushes the page
+   sideways on phones. */
+.prose table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	border-top: var(--rule);
+	border-bottom: var(--rule);
+	font-size: 0.9em;
+	font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+	padding: 0.5em 0.9em;
+	border-bottom: var(--rule-quiet);
+	text-align: left;
+	vertical-align: top;
+}
+.prose th {
+	font-family: var(--font-mono);
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--cherry);
+	border-bottom: var(--rule);
+}
+
+/* Code blocks: Shiki highlighting on an ink panel with a cherry rail. */
+.prose pre {
+	position: relative;
+	margin-inline: 0;
+	padding: 1.1em 1.25em;
+	font-size: 0.8em;
+	line-height: 1.6;
+	overflow-x: auto;
+	background-color: var(--ink) !important;
+	border-left: 3px solid var(--cherry);
+	tab-size: 4;
+}
+.prose pre[data-language]::before {
+	content: attr(data-language);
+	position: absolute;
+	top: 0;
+	right: 0;
+	padding: 0.25em 0.7em;
+	font-size: 0.72em;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ink);
+	background: var(--blush);
+}
+.prose pre[data-language='plaintext']::before,
+.prose pre[data-language='text']::before {
+	content: none;
+}
+.prose pre code {
+	font-size: inherit;
+}
+
+/* KaTeX: keeps its own Computer Modern fonts. Display math scrolls inside
+   its own box instead of overflowing the column on narrow screens, and
+   equation numbers sit quietly at the right margin. */
+.katex {
+	font-size: 1.1em;
+	text-rendering: auto;
+}
+.prose .katex-display {
+	margin: 1.5em 0;
+	padding: 0.5em 0.1em;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: thin;
+}
+.prose .katex-display > .katex {
+	font-size: 1.15em;
+}
+/* Numbered equations: reserve room for the number so that, when a wide
+   equation scrolls on a phone, the number never sits on top of it. */
+.prose .katex-display > .katex > .katex-html:has(> .tag) {
+	box-sizing: content-box;
+	width: max-content;
+	min-width: calc(100% - 3.5em);
+	padding-right: 3.5em;
+}
+.prose .katex-display .tag {
+	color: var(--ink-soft);
+}
+.prose .katex-error {
+	color: var(--cherry);
+	font-family: var(--font-mono);
+	font-size: 0.85em;
+}
+
+/* Footnotes generated by GitHub-flavoured Markdown. */
+.prose .footnotes {
+	margin-top: 3em;
+	padding-top: 1em;
+	border-top: var(--rule-quiet);
+	font-size: 0.88em;
+}
+.prose .footnotes h2 {
+	font-family: var(--font-mono);
+	font-size: 0.8em;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	border: none;
+	margin-top: 0;
+	padding-top: 0;
+}
+.prose [data-footnote-ref] {
+	font-family: var(--font-mono);
+	font-size: 0.75em;
+	text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
 }

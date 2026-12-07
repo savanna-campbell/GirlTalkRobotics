@@ -1,0 +1,45 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../utils/site';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Projects" description="Robots, boards, and experiments from the workbench.">
+	<header class="page-head grid-paper">
+		<div class="wrap">
+			<span class="kicker">The workbench · {projects.length} builds</span>
+			<h1>Projects</h1>
+			<p>Robots, boards, and experiments: some finished, some on the bench, some waiting for parts.</p>
+		</div>
+	</header>
+	<div class="wrap">
+		<ul class="gallery">
+			{
+				projects.map((project, i) => (
+					<li>
+						<ProjectCard project={project} index={i + 1} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>
+
+<style>
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: 2.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 2rem 0 0;
+	}
+	.gallery li {
+		display: flex;
+	}
+	.gallery li > :global(*) {
+		flex: 1;
+	}
+</style>

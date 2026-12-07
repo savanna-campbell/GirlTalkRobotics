@@ -1,20 +1,29 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { type CollectionEntry, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { getPosts } from '../../utils/site';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
+	const posts = await getPosts();
+	return posts.map((post, i) => ({
 		params: { slug: post.id },
-		props: post,
+		// Posts are sorted newest first, so the next index is the older post.
+		props: { post, prev: posts[i + 1], next: posts[i - 1] },
 	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = {
+	post: CollectionEntry<'blog'>;
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
+};
 
-const post = Astro.props;
-const { Content } = await render(post);
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+// Rough reading time, ignoring code fences and math so derivations don't inflate it.
+const prose = (post.body ?? '').replace(/```[\s\S]*?```|\$\$[\s\S]*?\$\$/g, '');
+const readingMinutes = Math.max(1, Math.round(prose.split(/\s+/).length / 230));
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} headings={headings} readingMinutes={readingMinutes} prev={prev} next={next}>
 	<Content />
 </BlogPost>

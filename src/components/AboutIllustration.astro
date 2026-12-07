@@ -1,0 +1,39 @@
+---
+// A heart curve traced on an oscilloscope:
+//   x = 16 sin³t,  y = 13 cos t − 5 cos 2t − 2 cos 3t − cos 4t
+const points = Array.from({ length: 201 }, (_, i) => {
+	const t = (i / 200) * 2 * Math.PI;
+	const x = 16 * Math.sin(t) ** 3;
+	const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+	return `${(160 + x * 5.2).toFixed(1)} ${(112 - y * 5.2).toFixed(1)}`;
+});
+const trace = 'M' + points.join('L') + 'Z';
+const divisions = Array.from({ length: 9 }, (_, i) => i);
+---
+
+<svg class="scope" viewBox="0 0 320 230" role="img" aria-label="An oscilloscope tracing a heart-shaped curve">
+	<rect width="320" height="230" fill="#241818"></rect>
+	<g stroke="#f4a7b9" stroke-opacity="0.18">
+		{divisions.map((i) => <line x1={i * 40} y1="0" x2={i * 40} y2="230" />)}
+		{divisions.map((i) => <line x1="0" y1={15 + i * 40} x2="320" y2={15 + i * 40} />)}
+	</g>
+	<g stroke="#f4a7b9" stroke-opacity="0.45">
+		<line x1="160" y1="0" x2="160" y2="230"></line>
+		<line x1="0" y1="135" x2="320" y2="135"></line>
+	</g>
+	<path d={trace} fill="none" stroke="#c1121f" stroke-width="7" stroke-opacity="0.35"></path>
+	<path d={trace} fill="none" stroke="#ff4d6d" stroke-width="2.2"></path>
+	<g font-family="'IBM Plex Mono', monospace" font-size="10" fill="#f4a7b9">
+		<text x="10" y="220">CH1 5V/div</text>
+		<text x="230" y="220">X–Y MODE</text>
+	</g>
+</svg>
+
+<style>
+	.scope {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-bottom: var(--rule);
+	}
+</style>

@@ -1,59 +1,414 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Gear from '../components/Gear.astro';
+import HeroArm from '../components/HeroArm.astro';
+import PostCard from '../components/PostCard.astro';
+import { CATEGORIES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryUrl, getPosts, withBase } from '../utils/site';
+
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const recent = posts.filter((p) => p !== featured).slice(0, 6);
+const counts = Object.fromEntries(
+	CATEGORIES.map((c) => [c.slug, posts.filter((p) => p.data.category === c.slug).length]),
+);
+const [name, subject] = SITE_TITLE.split(':').map((s) => s.trim());
+
+// Masthead index: technical subjects with articles, then the project gallery.
+const subjects = [
+	...CATEGORIES.filter((c) => counts[c.slug] > 0 && c.slug !== 'projects' && c.slug !== 'notes').map(
+		(c) => ({ label: c.label, href: categoryUrl(c.slug) }),
+	),
+	{ label: 'Projects', href: withBase('/projects/') },
+];
+const topics = CATEGORIES.filter((c) => counts[c.slug] > 0);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<section slot="masthead" class="masthead">
+		<svg class="checker" aria-hidden="true" width="64" height="240" viewBox="0 0 64 240">
+			{
+				Array.from({ length: 15 }, (_, row) =>
+					[0, 1, 2, 3].map((col) =>
+						(row + col) % 2 === 0 && col < 4 - (row % 3 === 0 ? 1 : 0) ? (
+							<rect x={col * 16} y={row * 16} width="16" height="16" />
+						) : null,
+					),
+				)
+			}
+		</svg>
+		<div class="wrap masthead-inner">
+			<div class="title-block">
+				<h1 class="title">
+					<span class="name">{name}:</span>
+					<span class="subject">
+						{subject}
+						<svg class="swash" viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true">
+							<path d="M4 15 C 140 6, 330 3, 596 9"></path>
+						</svg>
+					</span>
+				</h1>
+				<p class="motto">
+					<span class="motto-text">Math, robots, and engineering.</span>
+					<svg class="heart" viewBox="0 0 20 18" aria-hidden="true">
+						<path d="M10 16 L2.6 8.6 A4.2 4.2 0 0 1 10 3.4 A4.2 4.2 0 0 1 17.4 8.6 Z"></path>
+					</svg>
+				</p>
+			</div>
+
+			<nav class="subjects" aria-label="Subjects">
+				<ul>
+					{
+						subjects.map((s) => (
+							<li>
+								<a href={s.href}>{s.label}</a> <span aria-hidden="true">/</span>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<figure class="arm-plate grid-paper">
+				<HeroArm />
+			</figure>
+		</div>
+	</section>
+
+	{
+		featured && (
+			<section class="wrap block featured-row" aria-label="Featured article">
+				<PostCard post={featured} variant="feature" fig={1} />
+			</section>
+		)
+	}
+
+	{
+		recent.length > 0 && (
+			<section class="wrap block">
+				<div class="section-head">
+					<h2>Recent articles</h2>
+					<a href={withBase('/blog/')}>View all →</a>
+				</div>
+				<ul class="grid">
+					{recent.map((post, i) => (
+						<li>
+							<PostCard post={post} fig={i + 2} />
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
+	<section class="topics-band grid-paper">
+		<div class="wrap topics">
+			<figure class="gear-plate">
+				<Gear />
+			</figure>
+			<div>
+				<div class="section-head">
+					<h2>Browse by topic</h2>
+				</div>
+				<ul class="topic-buttons">
+					{
+						topics.map((c) => (
+							<li>
+								<a href={categoryUrl(c.slug)}>
+									{c.label} <span class="n">{String(counts[c.slug]).padStart(2, '0')}</span>
+								</a>
+							</li>
+						))
+					}
+					<li>
+						<a class="all" href={withBase('/blog/')}>
+							All topics →
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* ---------- Masthead ---------- */
+	.masthead {
+		position: relative;
+		overflow: hidden;
+	}
+	/* Blush checker squares along the left edge (only where there's margin). */
+	.checker {
+		position: absolute;
+		left: 0;
+		top: 1rem;
+		fill: var(--blush);
+		opacity: 0.6;
+		display: none;
+	}
+	@media (min-width: 1340px) {
+		.checker {
+			display: block;
+		}
+	}
+	.masthead-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 0.9fr);
+		align-items: center;
+		gap: clamp(1rem, 3vw, 2.5rem);
+		padding-block: 0.9rem 1.1rem;
+	}
+	.title {
+		margin: 0;
+		font-weight: 800;
+		font-style: italic;
+		line-height: 0.9;
+		letter-spacing: -0.02em;
+		font-size: clamp(2.6rem, 0.4rem + 6.4vw, 6.4rem);
+	}
+	.title .name {
+		display: block;
+		color: var(--ink);
+	}
+	.title .subject {
+		position: relative;
+		display: inline-block;
+		margin-left: 0.35em;
+		color: var(--cherry);
+	}
+	.swash {
+		position: absolute;
+		left: -0.1em;
+		right: -0.05em;
+		bottom: -0.16em;
+		width: 105%;
+		height: 0.2em;
+		overflow: visible;
+	}
+	.swash path {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 4;
+		stroke-linecap: round;
+		vector-effect: non-scaling-stroke;
+	}
+
+	/* Bracketed motto: four corner marks around a blush highlight. */
+	.motto {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 1.4rem 0 0;
+		padding: 0.55rem 0.9rem;
+	}
+	.motto::before,
+	.motto::after,
+	.motto-text::before,
+	.motto-text::after {
+		content: '';
+		position: absolute;
+		width: 0.7rem;
+		height: 0.7rem;
+		border: 0 solid var(--ink);
+	}
+	.motto::before {
+		top: 0;
+		left: 0;
+		border-top-width: 1.5px;
+		border-left-width: 1.5px;
+	}
+	.motto::after {
+		bottom: 0;
+		right: 0;
+		border-bottom-width: 1.5px;
+		border-right-width: 1.5px;
+	}
+	.motto-text::before {
+		top: 0;
+		right: 0;
+		border-top-width: 1.5px;
+		border-right-width: 1.5px;
+	}
+	.motto-text::after {
+		bottom: 0;
+		left: 0;
+		border-bottom-width: 1.5px;
+		border-left-width: 1.5px;
+	}
+	.motto-text {
+		padding: 0.15em 0.4em;
+		background: var(--blush-soft);
+		font-family: var(--font-mono);
+		font-size: clamp(0.78rem, 0.7rem + 0.3vw, 0.95rem);
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--cherry);
+	}
+	.heart {
+		width: 1.1rem;
+		height: 1rem;
+	}
+	.heart path {
+		fill: none;
+		stroke: var(--cherry);
+		stroke-width: 1.8;
+		stroke-linejoin: round;
+	}
+
+	/* Stacked subject index beside a vertical cherry rule. */
+	.subjects {
+		align-self: center;
+		padding: 0.5rem 0 0.5rem 1.5rem;
+		border-left: 2px solid var(--cherry);
+	}
+	.subjects ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		line-height: 2.1;
+	}
+	.subjects a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.subjects a:hover {
+		color: var(--cherry);
+		text-decoration: underline;
+	}
+	.arm-plate {
+		margin: 0;
+		padding: 0.5rem;
+	}
+
+	/* ---------- Featured ---------- */
+	.block {
+		padding-top: var(--space-5);
+	}
+	.featured-row {
+		padding-bottom: var(--space-5);
+		border-bottom: var(--rule);
+	}
+
+	/* ---------- Recent ---------- */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.grid li {
+		display: flex;
+		min-width: 0;
+	}
+	.grid li > :global(*) {
+		flex: 1;
+	}
+
+	/* ---------- Topics ---------- */
+	.topics-band {
+		margin-top: var(--space-5);
+		border-top: var(--rule);
+		border-bottom: var(--rule);
+	}
+	.topics {
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr);
+		align-items: center;
+		gap: clamp(1rem, 4vw, 3rem);
+		padding-block: 1.25rem;
+	}
+	.gear-plate {
+		margin: 0;
+	}
+	.topic-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.topic-buttons a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		padding: 0.55rem 1rem;
+		border: 1px solid var(--cherry);
+		background: var(--cream);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--cherry);
+		text-decoration: none;
+	}
+	.topic-buttons a:hover {
+		background: var(--cherry);
+		color: var(--cream);
+	}
+	.topic-buttons .n {
+		font-weight: 400;
+		color: var(--ink-soft);
+	}
+	.topic-buttons a:hover .n {
+		color: var(--cream);
+	}
+	.topic-buttons .all {
+		background: var(--cherry);
+		color: var(--cream);
+	}
+	.topic-buttons .all:hover {
+		background: var(--cherry-deep);
+	}
+
+	/* ---------- Responsive ---------- */
+	@media (max-width: 1000px) {
+		.masthead-inner {
+			grid-template-columns: minmax(0, 1.4fr) auto;
+		}
+		.arm-plate {
+			display: none;
+		}
+		.grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 860px) {
+		.topics {
+			grid-template-columns: 1fr;
+		}
+		.gear-plate {
+			max-width: 20rem;
+		}
+	}
+	@media (max-width: 640px) {
+		.masthead-inner {
+			grid-template-columns: 1fr;
+		}
+		.subjects {
+			padding: 0.5rem 0 0;
+			border-left: none;
+			border-top: 2px solid var(--cherry);
+		}
+		.subjects ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 0.75rem;
+			line-height: 1.9;
+		}
+		.grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.gear-plate {
+			display: none;
+		}
+	}
+</style>

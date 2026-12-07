@@ -1,0 +1,72 @@
+---
+// Responsive video embed. Pass exactly one of `youtube`, `vimeo`, or `src`.
+//
+//   <Video youtube="VIDEO_ID" title="First power-on" />
+//   <Video vimeo="123456789" title="Gait test" />
+//   <Video src={clip} poster={still.src} title="Bench test" />   (self-hosted file)
+interface Props {
+	title: string;
+	youtube?: string;
+	vimeo?: string;
+	src?: string;
+	poster?: string;
+	caption?: string;
+	/** For self-hosted clips: loop silently like a GIF. */
+	loop?: boolean;
+}
+
+const { title, youtube, vimeo, src, poster, caption, loop = false } = Astro.props;
+const embed = youtube
+	? `https://www.youtube-nocookie.com/embed/${youtube}`
+	: vimeo
+		? `https://player.vimeo.com/video/${vimeo}?dnt=1`
+		: undefined;
+---
+
+<figure class="video">
+	{
+		embed ? (
+			<iframe
+				src={embed}
+				title={title}
+				loading="lazy"
+				allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+				allowfullscreen
+				referrerpolicy="strict-origin-when-cross-origin"
+			/>
+		) : (
+			<video
+				src={src}
+				poster={poster}
+				controls={!loop}
+				autoplay={loop}
+				muted={loop}
+				loop={loop}
+				playsinline
+				preload="metadata"
+				aria-label={title}
+			/>
+		)
+	}
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+	.video {
+		margin: 2.2em 0;
+	}
+	iframe,
+	video {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		height: auto;
+		background: var(--ink);
+		border: var(--rule);
+	}
+	figcaption {
+		margin-top: 0.9em;
+		font-size: 0.88em;
+		color: var(--ink-soft);
+	}
+</style>

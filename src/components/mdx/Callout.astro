@@ -1,0 +1,44 @@
+---
+// Margin-note style aside for definitions, warnings, and bench tips.
+//
+//   <Callout type="definition" title="Lyapunov stability">…</Callout>
+interface Props {
+	type?: 'note' | 'definition' | 'warning';
+	title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+const defaults = { note: 'Note', definition: 'Definition', warning: 'Careful' };
+---
+
+<aside class:list={['callout', type]}>
+	<p class="label mono-label">{title ?? defaults[type]}</p>
+	<div class="content"><slot /></div>
+</aside>
+
+<style>
+	.callout {
+		margin: 2em 0;
+		padding: 1rem 1.2rem;
+		border: var(--rule);
+		border-left-width: 4px;
+		background: var(--blush-soft);
+	}
+	.definition {
+		background: var(--cream-deep);
+	}
+	.warning {
+		background: var(--cream);
+		border-style: solid dashed dashed solid;
+	}
+	.label {
+		margin: 0 0 0.4rem;
+		color: var(--cherry);
+	}
+	.content > :global(:first-child) {
+		margin-top: 0;
+	}
+	.content > :global(:last-child) {
+		margin-bottom: 0;
+	}
+</style>

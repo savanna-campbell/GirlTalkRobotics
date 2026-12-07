@@ -1,0 +1,210 @@
+---
+// Article card: a cherry-outlined card with a thumbnail, title, description,
+// and a `date / category, tag →` footer row. Uses the post's hero image, or a
+// technical plate drawn for its category. `feature` is the lead-story layout.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabel, categoryUrl, postUrl } from '../utils/site';
+import FormattedDate from './FormattedDate.astro';
+import TechPlate from './TechPlate.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	fig?: number;
+	variant?: 'card' | 'feature';
+}
+
+const { post, fig = 1, variant = 'card' } = Astro.props;
+const { title, description, pubDate, category, tags, heroImage, placeholder } = post.data;
+const Heading = variant === 'feature' ? 'h2' : 'h3';
+---
+
+<article class:list={['post-card', variant]}>
+	<div class="thumb-wrap">
+		<a class="thumb" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+			{
+				heroImage ? (
+					<Image src={heroImage} alt="" width={800} height={520} />
+				) : (
+					<TechPlate
+						seed={category}
+						label={categoryLabel(category)}
+						fig={fig}
+						compact={variant === 'card'}
+					/>
+				)
+			}
+		</a>
+		{variant === 'card' && placeholder && <span class="placeholder-badge corner">Placeholder</span>}
+	</div>
+	<div class="text">
+		{
+			variant === 'feature' && (
+				<div class="labels">
+					<span class="kicker">Featured</span>
+					{placeholder && <span class="placeholder-badge">Placeholder</span>}
+				</div>
+			)
+		}
+		<Heading class="title">
+			<a href={postUrl(post)}>{title}</a>
+		</Heading>
+		<p class="desc">{description}</p>
+		<div class="meta mono-label">
+			<FormattedDate date={pubDate} />
+			<span class="sep" aria-hidden="true">/</span>
+			<span class="where">
+				<a class="cat" href={categoryUrl(category)}>{categoryLabel(category)}</a>{
+					tags[0] && <span class="first-tag">, {tags[0]}</span>
+				}
+			</span>
+			<a class="arrow" href={postUrl(post)} aria-label={`Read “${title}”`}>
+				→
+			</a>
+		</div>
+	</div>
+</article>
+
+<style>
+	.post-card {
+		display: flex;
+		flex-direction: column;
+		min-width: 0; /* lets the one-line meta row truncate instead of widening the card */
+		border: var(--rule);
+		background: var(--cream);
+	}
+	.thumb-wrap {
+		position: relative;
+	}
+	.corner {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+	}
+	.thumb {
+		display: block;
+		border-bottom: var(--rule-quiet);
+		overflow: hidden;
+	}
+	.thumb img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 2 / 1;
+		height: auto;
+		object-fit: cover;
+	}
+	.text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		padding: 0.9rem 1rem 0.8rem;
+	}
+	.labels {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-bottom: 0.5rem;
+	}
+	.title {
+		margin: 0 0 0.4rem;
+		font-size: 1.35rem;
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+	.title a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.title a:hover {
+		color: var(--cherry);
+	}
+	.desc {
+		margin: 0 0 0.9rem;
+		color: var(--ink-soft);
+		font-size: 0.92rem;
+		line-height: 1.5;
+	}
+	/* Footer row sits at the bottom so rows of cards line up. */
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		white-space: nowrap;
+		margin-top: auto;
+		padding-top: 0.6rem;
+		border-top: var(--rule-quiet);
+		color: var(--ink);
+	}
+	.sep {
+		color: var(--ink-soft);
+	}
+	.cat,
+	.first-tag {
+		color: var(--cherry);
+		text-decoration: none;
+	}
+	/* Category and first tag share one line and truncate if space runs out. */
+	.where {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--cherry);
+	}
+	.cat:hover {
+		text-decoration: underline;
+	}
+	.arrow {
+		margin-left: auto;
+		font-size: 1.15rem;
+		line-height: 1;
+		color: var(--cherry);
+		text-decoration: none;
+	}
+	.arrow:hover {
+		color: var(--cherry-deep);
+	}
+
+	/* Lead story: diagram beside the headline. */
+	.feature {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		align-items: center;
+		gap: clamp(1.25rem, 3.5vw, 3rem);
+		border: none;
+		background: none;
+	}
+	.feature .thumb {
+		border: var(--rule);
+	}
+	.feature .thumb img {
+		aspect-ratio: 400 / 260;
+	}
+	.feature .text {
+		justify-content: center;
+		padding: 0;
+	}
+	.feature .labels {
+		margin-bottom: 0.75rem;
+	}
+	.feature .title {
+		font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem);
+		line-height: 1.02;
+		margin-bottom: 0.8rem;
+	}
+	.feature .desc {
+		font-size: 1.1rem;
+		max-width: 46ch;
+		margin-bottom: 1.1rem;
+	}
+	.feature .meta {
+		margin-top: 0;
+		border-top: none;
+		padding-top: 0;
+	}
+	@media (max-width: 700px) {
+		.feature {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
