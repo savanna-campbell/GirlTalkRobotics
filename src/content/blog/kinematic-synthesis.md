@@ -24,3 +24,5 @@ I built my four bar mainly through guess and check which is not at all efficient
 ![](/images/4bar/drawing.svg)
 
 A four bar linkage usually has a ground link, which doesn't move, a crank, which does move the whole bar, a coupler which couples the crank and follower together, and a follower link. 
+
+Our goal is to get a few positions from our linkage, so in that case we define what positions we want one of our three non grounded linkages in. For the butter robot, I specifically care about the position of the coupler.
