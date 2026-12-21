@@ -1,0 +1,139 @@
+---
+title: 'Fourier Analysis: Part 1'
+description: "Why do we care about the frequency domain and how do we see it?"
+pubDate: 'Dec 20 2026'
+category: mathematics
+tags: ['EEG', 'Fourier']
+placeholder: false
+draft: true
+---
+
+## Motivation
+
+Fourier Analysis is a topic you'll hear about constantly if you ever work with signals. My freshman year internship told me I'd be doing Fourier all day every day and I literally did not know what was going on. Here's the article I wish I had then. 
+
+The reason we care about Fourier Analysis is because lots of things in nature oscillate. Examples of things that oscillate are: waves, electrical activity in the brain, your heart. The speed of those oscillations can give us information about our system. Let's focus in on the brain. 
+
+The speed of our oscillations are measured in Hertz which is just how many times something repeats per second. A "frequency band" is just a group of frequencies we're looking at. In the brain, there are five main frequency bands we care about: Delta, Theta, Alpha, Beta, and Gamma. Delta includes the frequencies from 0.5-4 Hz and is associated with a person being in deep sleep. So if the majority of frequencies you're seeing lie in this band, the person you're measuring is probably sleeping. 
+
+Usually when you look at a raw signal, you're looking at something like this:
+
+**image**
+
+Where you have time on the x axis. This is usually not useful because you have no idea what frequencies lie in here. The Fourier Transform shows you what frequencies exist in your signal and how much of that frequency contributes to your signal. So if the delta band contributes the most, the person is likely sleeping. 
+
+Today, we're motivated by the question: can we use brain signals (collected with EEG) to distinguish what task a person is doing?
+
+Let's get into it. 
+## Change of Basis
+### Hilbert Spaces
+The first thing you have to understand is some linear algebra. A Hilbert space is a *complete inner product space*. I'm going to go out on a limb and assume that means nothing to you. That's okay, this is a safe space, just hold on to your pants. 
+
+How I like to think about it is: it's a space of objects that satisfy a bunch of rules that make your life easier. 
+
+We care about two Hilbert spaces: $L^2[-\pi,\pi]$ and $l^2$. Let's focus on $L^2$ for the time being. $L^2[-\pi,\pi]$ is the space of square integrable functions from $-\pi$ to $\pi$. That just means this:
+$$
+f\in L^2[-\pi,\pi] \iff \int_{-\pi}^\pi |f(t)|^2dt < \infty
+$$
+That means if our function can be squared and integrated over without going to infinity, all the rules of the space apply to it and we unlock a bunch of cool shit. 
+
+Now you might be asking what an inner product is since it's in the definition of the space. Specifically, what is the inner product of $L^2[-\pi,\pi]$? Say you have two functions f(x) and g(x). Then
+$$
+\langle f(x),g(x) \rangle = \int_{-\pi}^\pi f(x) \overline{g(x)}dx
+$$
+Basically you multiply the functions together and take the integral. Since some functions are defined over the complex plane, you'd take the conjugate of the second function. You'll see why this matters in a minute.
+
+### Basis
+
+Because we $L^2$ is a Hilbert space, it's a vector space, meaning it has a basis. A basis is a set of vectors, let's say $v_1, v_2,...,v_n$ where any vector in our space can be represented as a linear combination of those vectors. So any vector V in our vector space can be represented:
+$$ 
+V=a_1v_1+a_2v_2+...+a_nv_n
+$$
+where $a_1,...,a_n$ are scalar constants. There are some other requirements for a basis that aren't that relevant. Anyway, a special type of basis is an "orthonormal basis" which means 
+$$
+\forall j,k <=n \quad \langle v_k, v_j \rangle = \begin{cases}
+1,& j = k \\
+0,& j\neq k
+\end{cases}
+$$
+
+The basis we care about for $L^2[-\pi, \pi]$ is 
+$$
+\left\{\frac{1}{\sqrt{2\pi}}e^{ikt}, \quad k\in \mathbb{Z} \right\}
+$$
+
+The reason we care about this basis is because of the unit circle. Let's take a look at it for a minute:
+![unit circle](/images/fourier1/unit.png)
+An oscillation is something that repeats over and over again. So no matter the shape or the length, we can abstract it to think about it as moving along a circle. Each part of the oscillation is an angle on the circle. The faster the oscillation, the faster we're moving around the circle. 
+
+The speed at which we're moving around this circle describes the Hertz of our frequencies. We know to complete a full rotation, theta has to go from 0 to $2\pi$. So the total amount of time it takes to do this is 
+$$ 
+T = \frac{2\pi}{k} 
+$$
+T is called the period of the frequency. The reciprocal of the period gives us the Hertz of the frequency:
+$$
+f = 1/T = \frac{k}{2\pi}
+$$
+
+The larger theta is, the faster we're moving, so the higher the frequency. 
+
+The reason this basis is so cool is because each k corresponds to a different frequency, and because we have this basis, we know we can represent every function in $L^2[-\pi, \pi]$ in terms of their frequencies. 
+
+## Fourier Series
+### Projections
+Our goal here is to see the function in terms of its frequencies. 
+
+Thankfully, linear algebra comes to our rescue. Vector spaces give us this thing called a projection. The idea behind a projection is that you can take a function and "project" it over an orthonormal basis, meaning you can see the function as the linear combination of all these basis vectors. 
+
+If you remember the whole $V=a_1v_1+...+a_nv_n$ thing from earlier, we're about to figure out what the $a_1,...,a_n$ are when we take our function and represent it as a bunch of frequencies. 
+
+Here's the formula for a projection in $L^2[-\pi, \pi]$:
+$$
+f(t) = \sum_{k\in\mathbb{Z}}\langle f(t), \frac{1}{\sqrt{2\pi}}e^{ikt}\rangle 
+\frac{1}{\sqrt{2\pi}} e^{ikt}
+$$
+
+Since we're in a vector space, we can pull the $\frac{1}{\sqrt{2\pi}}$ from outside the inner product into it and get
+$$
+\begin{aligned}
+f(t) &= \sum_{k\in \mathbb{Z}}\langle f(t), \frac{1}{2\pi}e^{ikt}\rangle e^{ikt}\\
+&=\sum_{k\in\mathbb{Z} }c_k e^{ikt}
+\end{aligned}
+$$
+where
+$$
+\begin{aligned}
+c_k &= \frac{1}{2\pi}\int_{-\pi}^\pi f(t)\overline{e^{ikt}}dt\\
+\\
+&=\frac{1}{2\pi}\int_{-\pi}^\pi f(t)e^{-ikt}dt
+\end{aligned}
+$$
+Which, ladies and gentlemen, is the Fourier Series. 
+
+For reference, the $[-\pi, \pi]$ version is just for functions with a period of $2\pi$, we can actually generalize these formulas to any period T with the following:
+$$
+f(t) = \sum_{k\in\mathbb{Z}}c_ke^{i2\pi kt/T}
+$$
+and
+$$
+c_k=\frac{1}{T}\int_{0}^T f(t)e^{-i2\pi kt/T}dt
+$$
+## Fourier Transform
+Now, the Fourier Series lets you represent your function as frequencies. Epic. So cool. But it only lets you do that for functions that are continuously repeating in the same way forever. 
+
+But things change. Our brain may oscillate in one way for a while and then change how it oscillates over time. We may not have perfectly periodic functions. 
+
+The Fourier Series isn't equipped to deal with that. The Fourier Transform is. 
+![](/images/fourier1/twowolves.png)
+
+Here's the formula:
+$$
+\hat{f}(\lambda) =\frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty f(t)e^{-i\lambda t}dt
+$$
+
+## FFT
+
+
+## DFT
+
+

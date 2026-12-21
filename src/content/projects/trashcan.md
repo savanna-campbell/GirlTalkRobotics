@@ -7,6 +7,9 @@ stack: []
 posts: []
 placeholder: false
 ---
+## Premise
+Everyone who lives in my apartment is somehow allergic to taking out the trash. Including me. 
+
 
 ## Electronics Involved
 - Arduino Nano
