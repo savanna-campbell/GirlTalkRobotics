@@ -7,10 +7,12 @@ import Comments from '../components/Comments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Newsletter from '../components/Newsletter.astro';
 import TableOfContents from '../components/TableOfContents.astro';
-import { categoryLabel, categoryUrl, postUrl, tagUrl } from '../utils/site';
+import { categoryLabel, categoryUrl, postUrl, tagUrl, withBase } from '../utils/site';
 import BaseLayout from './BaseLayout.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
+	/** The post's id (file name), used for its social card at /og/<id>.png. */
+	id: string;
 	headings?: MarkdownHeading[];
 	readingMinutes?: number;
 	prev?: CollectionEntry<'blog'>;
@@ -18,6 +20,7 @@ type Props = CollectionEntry<'blog'>['data'] & {
 };
 
 const {
+	id,
 	title,
 	description,
 	pubDate,
@@ -35,9 +38,14 @@ const {
 
 // Longer articles get a table of contents.
 const showToc = headings.filter((h) => h.depth === 2).length >= 3;
+
+// Social card: the hero image if the post has one, otherwise the card drawn
+// for it at build time (src/pages/og/[slug].png.ts).
+const ogImage = heroImage ? undefined : withBase(`/og/${id}.png`);
+const article = { publishedTime: pubDate, modifiedTime: updatedDate, section: categoryLabel(category), tags };
 ---
 
-<BaseLayout title={title} description={description} image={heroImage}>
+<BaseLayout title={title} description={description} image={heroImage} ogImage={ogImage} article={article}>
 	<article>
 		<header class="article-head">
 			<div class="head-inner">

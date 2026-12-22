@@ -24,6 +24,6 @@ const prose = (post.body ?? '').replace(/```[\s\S]*?```|\$\$[\s\S]*?\$\$/g, '');
 const readingMinutes = Math.max(1, Math.round(prose.split(/\s+/).length / 230));
 ---
 
-<BlogPost {...post.data} headings={headings} readingMinutes={readingMinutes} prev={prev} next={next}>
+<BlogPost {...post.data} id={post.id} headings={headings} readingMinutes={readingMinutes} prev={prev} next={next}>
 	<Content />
 </BlogPost>
