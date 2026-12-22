@@ -26,8 +26,7 @@ export const GTM_ID = 'GTM-MV22BPM9';
 // Links shown in the footer and on the About page, and listed as the author's
 // profiles in article metadata. Leave `href` empty to hide a link.
 export const SOCIAL_LINKS = [
-	// TODO: add the Instagram profile URL, e.g. 'https://www.instagram.com/<handle>/'
-	{ label: 'Instagram', href: '' },
+	{ label: 'Instagram', href: 'https://www.instagram.com/savannabuilds/' },
 	{ label: 'GitHub', href: 'https://github.com/savanna-campbell' },
 	{ label: 'Mastodon', href: '' },
 	{ label: 'Email', href: '' },
