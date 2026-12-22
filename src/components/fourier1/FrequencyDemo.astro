@@ -1,0 +1,157 @@
+<div class="frequency-demo">
+  <canvas id="frequency-canvas" width="800" height="320"></canvas>
+
+  <label>
+    Frequency: <span id="frequency-value">1.00</span> Hz
+    <input
+      id="frequency-slider"
+      type="range"
+      min="0.25"
+      max="3"
+      step="0.25"
+      value="1"
+    />
+  </label>
+</div>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>(
+    "#frequency-canvas"
+  )!;
+
+  const ctx = canvas.getContext("2d")!;
+
+  const slider = document.querySelector<HTMLInputElement>(
+    "#frequency-slider"
+  )!;
+
+  const label = document.querySelector(
+    "#frequency-value"
+  )!;
+
+  const cx = 145;
+  const cy = 160;
+  const radius = 100;
+
+  const graphStart = 320;
+  const graphWidth = 450;
+  const duration = 4;
+
+  let frequency = 1;
+  const start = performance.now();
+
+  slider.addEventListener("input", () => {
+    frequency = Number(slider.value);
+    label.textContent = frequency.toFixed(2);
+  });
+
+  function line(x1, y1, x2, y2, color) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function animate(timestamp) {
+    const t = ((timestamp - start) / 1000) % duration;
+    const theta = 2 * Math.PI * frequency * t;
+
+    const x = cx + radius * Math.cos(theta);
+    const y = cy - radius * Math.sin(theta);
+
+    ctx.fillStyle = "#fff8ee";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.lineWidth = 1;
+
+    // Circle axes
+    line(cx - radius, cy, cx + radius, cy, "#d5c5bb");
+    line(cx, cy - radius, cx, cy + radius, "#d5c5bb");
+
+    // Circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+    ctx.strokeStyle = "#241818";
+    ctx.stroke();
+
+    // Rotating radius
+    ctx.lineWidth = 2;
+    line(cx, cy, x, y, "#c1121f");
+
+    // Rotating point
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, 2 * Math.PI);
+    ctx.fillStyle = "#c1121f";
+    ctx.fill();
+
+    // Graph axes
+    ctx.lineWidth = 1;
+    line(graphStart, cy, graphStart + graphWidth, cy, "#241818");
+    line(graphStart, cy - radius, graphStart, cy + radius, "#241818");
+
+    // Trace the sine wave
+    ctx.beginPath();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#c1121f";
+
+    for (let s = 0; s <= t; s += 0.005) {
+      const px = graphStart + (s / duration) * graphWidth;
+      const py = cy - radius * Math.sin(2 * Math.PI * frequency * s);
+
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+
+    ctx.stroke();
+
+    const graphX = graphStart + (t / duration) * graphWidth;
+
+    // Connect the rotating point to its projection
+    ctx.setLineDash([5, 5]);
+    line(x, y, graphX, y, "#c1121f");
+    ctx.setLineDash([]);
+
+    // Point on the graph
+    ctx.beginPath();
+    ctx.arc(graphX, y, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = "#c1121f";
+    ctx.fill();
+
+    // Axis label
+    ctx.fillStyle = "#241818";
+    ctx.font = "14px monospace";
+    ctx.fillText("Time (s)", 510, 295);
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+</script>
+
+<style>
+  .frequency-demo {
+    background: #fff8ee;
+    padding: 1rem;
+    border: 1px solid #e5d6cc;
+    border-radius: 8px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  label {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    color: #241818;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    accent-color: #c1121f;
+  }
+</style>

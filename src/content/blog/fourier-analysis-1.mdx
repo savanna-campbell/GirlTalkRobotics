@@ -5,8 +5,8 @@ pubDate: 'Dec 20 2026'
 category: mathematics
 tags: ['EEG', 'Fourier']
 placeholder: false
-draft: true
 ---
+import FrequencyDemo from '../../components/fourier1/FrequencyDemo.astro';
 
 ## Motivation
 
@@ -18,7 +18,7 @@ The speed of our oscillations are measured in Hertz which is just how many times
 
 Usually when you look at a raw signal, you're looking at something like this:
 
-**image**
+![eeg data raw](/images/fourier1/chan10_raw.png)
 
 Where you have time on the x axis. This is usually not useful because you have no idea what frequencies lie in here. The Fourier Transform shows you what frequencies exist in your signal and how much of that frequency contributes to your signal. So if the delta band contributes the most, the person is likely sleeping. 
 
@@ -66,6 +66,8 @@ The reason we care about this basis is because of the unit circle. Let's take a 
 ![unit circle](/images/fourier1/unit.png)
 An oscillation is something that repeats over and over again. So no matter the shape or the length, we can abstract it to think about it as moving along a circle. Each part of the oscillation is an angle on the circle. The faster the oscillation, the faster we're moving around the circle. 
 
+<FrequencyDemo />
+
 The speed at which we're moving around this circle describes the Hertz of our frequencies. We know to complete a full rotation, theta has to go from 0 to $2\pi$. So the total amount of time it takes to do this is 
 $$ 
 T = \frac{2\pi}{k} 
@@ -75,9 +77,9 @@ $$
 f = 1/T = \frac{k}{2\pi}
 $$
 
-The larger theta is, the faster we're moving, so the higher the frequency. 
+The larger k is, the faster we're moving, so the higher the frequency. 
 
-The reason this basis is so cool is because each k corresponds to a different frequency, and because we have this basis, we know we can represent every function in $L^2[-\pi, \pi]$ in terms of their frequencies. 
+The reason this basis is so cool is because each k corresponds to a different frequency, so, we can represent every function in $L^2[-\pi, \pi]$ in terms of their frequencies. 
 
 ## Fourier Series
 ### Projections
@@ -116,7 +118,7 @@ f(t) = \sum_{k\in\mathbb{Z}}c_ke^{i2\pi kt/T}
 $$
 and
 $$
-c_k=\frac{1}{T}\int_{0}^T f(t)e^{-i2\pi kt/T}dt
+c_k=\frac{1}{T}\int_{-T/2}^{T/2} f(t)e^{-i2\pi kt/T}dt
 $$
 ## Fourier Transform
 Now, the Fourier Series lets you represent your function as frequencies. Epic. So cool. But it only lets you do that for functions that are continuously repeating in the same way forever. 
@@ -126,14 +128,100 @@ But things change. Our brain may oscillate in one way for a while and then chang
 The Fourier Series isn't equipped to deal with that. The Fourier Transform is. 
 ![](/images/fourier1/twowolves.png)
 
-Here's the formula:
+The idea behind the fourier transform is that it's exactly like a Fourier Series but you have an infinite period. Let's look at $c_k$ for a minute.
+
+$$
+c_k=\frac{1}{T}\int_{-T/2}^{T/2} f(t)e^{-i2\pi kt/T}dt
+$$
+Let 
+$$
+\lambda_k = \frac{2\pi k}{T} \\ 
+$$
+so
+$$
+\Delta\lambda_k = \lambda_{k+1} - \lambda_k = \frac{2\pi}{T}
+$$
+We can then solve for $1/T$
+$$
+\frac{1}{T} = \frac{\Delta\lambda_k}{2\pi}
+$$
+
+Update $c_k$ to 
+$$
+c_k =  \frac{\Delta\lambda_k}{2\pi} \int_{-T/2}^{T/2}f(t)e^{-i\lambda t} dt
+$$
+
+Let's write out the whole series:
+$$
+f(t) = \sum_{k\in \mathbb{Z}} (\frac{1}{2\pi}\int_{-T/2}^{T/2}f(t)e^{-i\lambda t}dt)e^{i\lambda t} \Delta \lambda_k
+$$
+
+So as $T\to \infty$ we get a Riemman integral 
+$$
+\begin{aligned}
+f(t) &= \int_{-\infty}^\infty (\frac{1}{2\pi}\int_{-\infty}^{\infty}f(t)e^{-i\lambda t}dt)e^{i\lambda t} d\lambda \\
+&= \frac{1}{\sqrt{2\pi}}\int_{-\infty}^\infty \hat{f}(\lambda)e^{i\lambda t} d\lambda
+\end{aligned}
+$$
+where
 $$
 \hat{f}(\lambda) =\frac{1}{\sqrt{2\pi}} \int_{-\infty}^\infty f(t)e^{-i\lambda t}dt
 $$
 
-## FFT
+$\hat{f}(\lambda)$ is our Fourier Transform. 
+![](/images/fourier1/smirk.jpg)
 
 
-## DFT
+## Discrete Fourier Transform
+Litty with the Gritty, you've made it this far. I'm so proud of you. I'm glad I can be a father figure in your life. Let me teach you a life lesson, kid: computers cannot evaluate continuous integrals. 
 
+When you receive a signal, you're not getting a function, you're getting a bunch of discrete values. 
+### Hilbert Space Part 2
+Remember when I said we were focusing on $L^2$ and $l^2$ and then conveniently forgot to say anything about $l^2$? It's time. 
 
+$l^2_N$ corresponds to lists of complex numbers $x_0,...,x_{N-1}$ where
+$$
+\sum_{n=0}^N |x_n|^2 < \infty
+$$
+
+Now if you haven't forgotten, our goal is to take a function and represent it as a linear combination of vectors where each vector corresponds to a different frequency. If you didn't follow that, it may be time to reread the beginning of the article. 
+
+Our basis vectors here are 
+$e^{i2\pi kn/N}$ for $k\in 0,...,N-1$.
+
+Now if you do the exact same math as above but in this other Hilbert space, you end up with 
+$$
+\hat{y}_k = \sum_{n=0}^{N-1}y_ke^{i2\pi k n/N}
+$$
+with inverse 
+$$
+y_k = \frac{1}{N}\sum_{k=0}^{N-1}\hat{y}_n e^{i2\pi kn /N}
+$$
+
+If you want to do the proof yourself, I welcome you to. 
+### Aliasing
+Now there's an interesting connection between the original Fourier Series and the new DFT displayed by this equation:
+$$
+y_k = \sum_{m\in \mathbb{Z}}c_{k+mN}
+$$
+
+Basically, when sampling our signal, frequencies with indices that differ by a multiple of N are indistinguishable from one another. So we have no idea how much each of those frequencies contribute to our signal. That may not sound like a problem, until you see a picture:
+
+![aliasing image](/images/fourier1/aliasing.png)
+
+Because we take so few samples, we have faster frequencies indistinguishable from slower frequencies. 
+
+In order to fix this problem, start by looking at the speed of the maximum frequency in your signal $f_\text{max}$. Our signal takes up the frequency interval $[-f_\text{max}, f_\text{max}]$ which has width $2f_\text{max}$. We need our sampling frequency to be larger than that whole interval so $f_s > 2f_\text{max}$. We call $2f_\text{max}$ our Nyquist rate. Your sampling rate should always be higher than Nyquist. 
+
+## Fast Fourier Transform
+FFT is an algorithm to quickly compute the DFT so we can use it in actual applications. We're going to do an application using signals collected with EEG.
+
+If we attach a 30 sensors to a person's head we have access to 30 channels of data. Let's look at the tenth channel and plot it with respect to time:
+
+![time domain graph](/images/fourier1/chan10_raw.png)
+
+That means so much nothing! Awesome. Let's plot the Fourier Transform instead, which we got using numpy's implementation of the FFT algorithm:
+
+![frequency domain](/images/fourier1/chan10_freqs.png)
+
+We can see that the frequencies peak at about 15 Hz, so the contributions come mostly from the beta band, which is a frequency band most associated with motor activity. Next time we'll be going into LTI filters, power spectral density, and convolutions. Stay tuned. 
