@@ -183,7 +183,7 @@ Remember when I said we were focusing on $L^2$ and $l^2$ and then conveniently f
 
 $l^2_N$ corresponds to lists of complex numbers $x_0,...,x_{N-1}$ where
 $$
-\sum_{n=0}^N |x_n|^2 < \infty
+\sum_{n=0}^{N-1} |x_n|^2 < \infty
 $$
 
 Now if you haven't forgotten, our goal is to take a function and represent it as a linear combination of vectors where each vector corresponds to a different frequency. If you didn't follow that, it may be time to reread the beginning of the article. 
@@ -193,18 +193,18 @@ $e^{i2\pi kn/N}$ for $k\in 0,...,N-1$.
 
 Now if you do the exact same math as above but in this other Hilbert space, you end up with 
 $$
-\hat{y}_k = \sum_{n=0}^{N-1}y_ke^{i2\pi k n/N}
+\hat{y}_k = \sum_{n=0}^{N-1}y_ne^{-i2\pi k n/N}
 $$
 with inverse 
 $$
-y_k = \frac{1}{N}\sum_{k=0}^{N-1}\hat{y}_n e^{i2\pi kn /N}
+y_k = \frac{1}{N}\sum_{n=0}^{N-1}\hat{y}_n e^{i2\pi kn /N}
 $$
 
 If you want to do the proof yourself, I welcome you to. 
 ### Aliasing
 Now there's an interesting connection between the original Fourier Series and the new DFT displayed by this equation:
 $$
-y_k = \sum_{m\in \mathbb{Z}}c_{k+mN}
+\hat{y_k} = N\sum_{m\in \mathbb{Z}}c_{k+mN}
 $$
 
 Basically, when sampling our signal, frequencies with indices that differ by a multiple of N are indistinguishable from one another. So we have no idea how much each of those frequencies contribute to our signal. That may not sound like a problem, until you see a picture:
