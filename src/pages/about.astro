@@ -1,8 +1,10 @@
 ---
 import Newsletter from '../components/Newsletter.astro';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/site';
+
+const socials = SOCIAL_LINKS.filter((link) => link.href);
 ---
 
 <BaseLayout title="About" description={`About ${SITE_TITLE} and the person behind it.`}>
@@ -53,6 +55,21 @@ import { withBase } from '../utils/site';
 					href={withBase('/rss.xml')}>RSS feed</a
 				>.
 			</p>
+			{
+				socials.length > 0 && (
+					<p>
+						Elsewhere:{' '}
+						{socials.map((link, i) => (
+							<>
+								{i > 0 && ' · '}
+								<a href={link.href} rel="me">
+									{link.label}
+								</a>
+							</>
+						))}
+					</p>
+				)
+			}
 
 			<Newsletter title="Write me into your inbox" />
 		</div>
