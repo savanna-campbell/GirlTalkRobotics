@@ -76,7 +76,7 @@ $$
 
 which is just exactly what we saw in the introduction lmao. 
 
-Here we're going to make an assumption and assume that P and R are positive definite matrices. You can see more about these on my blog post about positive definite matrices. 
+Here we're going to make an assumption and assume that P and R are positive definite matrices. You can see more about these on [my blog post about positive definite matrices](/blog/positive-definite/). 
 
 But since they're positive definite, we can use Cholesky factorization to write the matrices as a product of two lower triangular matrices so
 $$
