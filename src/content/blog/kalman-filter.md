@@ -1,6 +1,6 @@
 ---
 title: 'Kalman Filter as Linear Regression'
-description: "How to tell a man's height with math."
+description: 'Derive the Kalman filter from linear regression: treat the prediction and the measurement as two noisy guesses, solve weighted least squares, and the Kalman gain falls out. Also: how tall is he really?'
 pubDate: 'Dec 16 2026'
 category: mathematics
 tags: ['localization', 'Kalman', 'least squares']

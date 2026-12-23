@@ -1,6 +1,6 @@
 ---
-title: 'Training Quadrupeds with RL (Part 1)'
-description: 'Math behind reinforcement learning with robot dogs.'
+title: 'How Robot Dogs Learn to Walk: The Math of RL (Part 1)'
+description: 'Observations, actions, reward design, Markov decision processes and stochastic policies: the math behind teaching a quadruped to walk with reinforcement learning, before any code.'
 pubDate: 'Oct 20 2026'
 category: robotics
 tags: ['RL', 'simulation']
