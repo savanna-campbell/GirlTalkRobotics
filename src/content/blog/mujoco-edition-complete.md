@@ -1,6 +1,6 @@
 ---
-title: 'Learn with Me: MuJoCo Edition'
-description: 'As we try to close the sim to real gap, the simulator you pick matters even more. Why pick MuJoCo?'
+title: 'MuJoCo for Beginners: How It Works and a First Python Sim'
+description: 'What makes MuJoCo different (generalized coordinates and optimization-based contact), how MJCF models work, and a minimal Python loop that simulates a Unitree Go2 from MuJoCo Menagerie.'
 pubDate: 'Oct 18 2026'
 category: mathematics
 tags: ['simulation', 'optimization']

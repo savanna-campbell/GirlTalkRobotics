@@ -1,6 +1,6 @@
 ---
-title: 'Training Quadrupeds with RL (Part 2)'
-description: 'We have some dogs to walk.'
+title: 'Training a Unitree Go2 to Walk with PPO in Isaac Lab (Part 2)'
+description: 'Implementing PPO for quadruped locomotion in Isaac Lab: the environment, actor and critic networks, the clipped policy loss, value loss and entropy bonus, and training 4,096 Unitree Go2s at once.'
 pubDate: 'Oct 24 2026'
 category: robotics
 tags: ['RL', 'simulation']
